@@ -81,6 +81,12 @@ Both apps share the core and the encryption library; only the screens differ.
 
 The version comes only from `<Version>` in `src/EasyPassVault.App/EasyPassVault.App.csproj`. A local build and the GitHub release of the same commit report the same version: the release tag is `v{Version}` (for example `v0.27.0`), and the window shows `0.27`. A push without a new `<Version>` fails instead of publishing a second release with the same number.
 
+### License
+
+Copyright (C) 2026 dmakhazen
+
+Easy Pass Vault is free software under the [GNU General Public License, version 3 or later](LICENSE), without any warranty. It gives no trademark rights to the name "Easy Pass Vault" or the logo: see [TRADEMARKS.md](TRADEMARKS.md). The licenses of the libraries are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
 ## Русский
 
 ![Что умеет Easy Pass Vault](docs/images/overview-ru.png)
@@ -144,3 +150,9 @@ flowchart TB
 - Сборка: `./scripts/Build-Apk.ps1` кладёт `.artifacts/android/easy-pass-vault-{версия}.apk`. Нужны workload `android` в .NET SDK, JDK в `.tools/android/jdk` и Android SDK в `.tools/android/sdk`. Ключ подписи создаётся в `.tools/android/signing` при первом запуске; обновление ставится поверх приложения, только если подписано тем же ключом. Релиз на GitHub собирает только Windows-версию.
 
 Версия задаётся только в `<Version>` файла `src/EasyPassVault.App/EasyPassVault.App.csproj`. Локальная сборка и релиз на GitHub из одного коммита показывают одну и ту же версию: тег релиза `v{Version}` (например, `v0.27.0`), в окне программы — `0.27`. Push без новой `<Version>` завершится ошибкой, а не выпустит второй релиз с тем же номером.
+
+### Лицензия
+
+Copyright (C) 2026 dmakhazen
+
+Easy Pass Vault — свободная программа под лицензией [GNU General Public License версии 3 или более поздней](LICENSE), без каких-либо гарантий. Прав на название «Easy Pass Vault» и знак как на товарные знаки она не даёт, условия — в [TRADEMARKS.md](TRADEMARKS.md). Лицензии библиотек — в [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
