@@ -1,5 +1,7 @@
 # easy-pass-vault
 
+![What Easy Pass Vault can do](docs/images/overview-en.png)
+
 [English](#english) · [Русский](#русский)
 
 ## English
@@ -80,6 +82,8 @@ Both apps share the core and the encryption library; only the screens differ.
 The version comes only from `<Version>` in `src/EasyPassVault.App/EasyPassVault.App.csproj`. A local build and the GitHub release of the same commit report the same version: the release tag is `v{Version}` (for example `v0.27.0`), and the window shows `0.27`. A push without a new `<Version>` fails instead of publishing a second release with the same number.
 
 ## Русский
+
+![Что умеет Easy Pass Vault](docs/images/overview-ru.png)
 
 Офлайн-хранилище паролей и текстовых заметок для Windows x64. Скачайте `easy-pass-vault-win-x64.zip` из [последнего релиза](https://github.com/dmakhazen/easy-pass-vault/releases/latest), распакуйте архив и запустите `easy-pass-vault.exe`.
 
