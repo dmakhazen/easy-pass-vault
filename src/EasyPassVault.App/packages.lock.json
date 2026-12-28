@@ -100,10 +100,16 @@
         "resolved": "1.4.2",
         "contentHash": "yjj+3zgz8zgXpiiC3ZdF/iyTBbz2fFvMxZFEBPUcwZjIvXOf37Ylm+K58hqMfIBt5JgU/Z2uoUS67JmTLe973A=="
       },
+      "ZXing.Net": {
+        "type": "Transitive",
+        "resolved": "0.16.11",
+        "contentHash": "OZfAVu88hl87BffQ+rlWCj/vLvAhhCK4QnFaoveeF/MY8SjHNSYBQ3qyUEWlPKNgBQGh1syXhCDg10vUnCsqkg=="
+      },
       "easypassvault.core": {
         "type": "Project",
         "dependencies": {
-          "KeePassLib.Standard": "[1.0.0, )"
+          "KeePassLib.Standard": "[1.0.0, )",
+          "ZXing.Net": "[0.16.11, 0.16.11]"
         }
       },
       "KeePassLib.Standard": {

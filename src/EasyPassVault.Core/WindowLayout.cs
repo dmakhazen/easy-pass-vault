@@ -2,9 +2,12 @@ using System.Text.Json;
 
 namespace EasyPassVault.Core;
 
+public enum SaveView { Button, Steps }
+
 /// <summary>
-/// Window geometry, view mode, list order and the recently opened vault files remembered between runs.
-/// Never vault contents or secrets: of a vault only its full path and the time it was opened are kept.
+/// Window geometry, the settings, list order and the recently opened vault files remembered between runs.
+/// Never vault contents or secrets: of a vault only its full path, the time it was opened and its version number are kept,
+/// and of its copy on another disk the folder, the name, the version, the time and the hash of the encrypted file.
 /// Units are WPF device-independent pixels.
 /// </summary>
 public sealed record WindowLayout
@@ -24,7 +27,51 @@ public sealed record WindowLayout
     public double FoldersWidth { get; init; } = 220;
     public double ListWidth { get; init; } = 310;
     public FolderSort FolderSort { get; init; }
-    public ItemSort ItemSort { get; init; }
+    /// <summary>The order of the list when the program starts. The buttons above the list change it until the program is closed.
+    /// Until 1.52 the last chosen order was kept under another name; it is not taken over.</summary>
+    public ItemSort DefaultItemSort { get; init; }
+    /// <summary>Search also finds the same letters in the other alphabet: "tg" finds "ТГ". Off until chosen in the settings.</summary>
+    public bool SearchBothAlphabets { get; init; }
+    /// <summary>A query that finds nothing is tried as typed with the other keyboard layout. Off until chosen in the settings.</summary>
+    public bool SearchOtherLayout { get; init; }
+    /// <summary>The search also looks through former versions of what it does not find among the present ones.</summary>
+    public bool SearchFormerVersions { get; init; } = true;
+    /// <summary>Enter goes on to the found former versions after the present items.</summary>
+    public bool EnterOpensFormerVersions { get; init; }
+    /// <summary>Passwords of entries are seen as soon as an entry, its history or the list of edits is opened. The master password never is.</summary>
+    public bool AlwaysShowPasswords { get; init; }
+    /// <summary>"Save" creates a new file with the version in its name. Off until chosen in the settings.</summary>
+    public bool VersionInFileName { get; init; }
+    /// <summary>The previous contents stay next to the vault as files: "previous copies of the vault".</summary>
+    public bool KeepPastFiles { get; init; } = true;
+    public int PastFiles { get; init; } = 3;
+    public static readonly int[] PastFileChoices = [1, 2, 3, 5, 10, 20];
+    /// <summary>Former versions of entries and files stay inside the vault, so many of each, with attachments up to the size. Megabytes: 0 none, -1 all.</summary>
+    public bool KeepHistory { get; init; } = true;
+    public int HistoryVersions { get; init; } = 10;
+    public int HistoryAttachmentMegabytes { get; init; } = 1;
+    public static readonly int[] HistoryVersionChoices = [5, 10, 20, 50], HistoryAttachmentChoices = [0, 1, 5, -1];
+    /// <summary>The vault is closed when the program has not been used for so many minutes; 0 never.</summary>
+    public int AutoCloseMinutes { get; init; }
+    /// <summary>For how many days deleted entries and files stay in the basket; 0: not at all. Null until the user chooses: then it is
+    /// <see cref="DefaultBasketDays"/>, and what was deleted on another computer with a longer time keeps that time.</summary>
+    public int? BasketDays { get; init; }
+    public const int DefaultBasketDays = 30;
+    public static readonly int[] BasketChoices = [0, 7, 30, 90];
+    /// <summary>How the steps of a save are shown: the button fills with colour, or a small window lists them.</summary>
+    public SaveView SaveView { get; init; }
+    /// <summary>At the start the program asks GitHub whether there is a newer version. Nothing is downloaded by itself.</summary>
+    public bool CheckUpdates { get; init; } = true;
+    /// <summary>The culture name of the interface language; null for the first one.</summary>
+    public string? Language { get; init; }
+    /// <summary>The theme of the interface, one of <see cref="ThemeNames.All"/>.</summary>
+    public string Theme { get; init; } = ThemeNames.Default;
+    /// <summary>The font of the interface, one of <see cref="FontNames.All"/>.</summary>
+    public string Font { get; init; } = FontNames.Default;
+    /// <summary>After every save the encrypted file also goes into <see cref="CopyFolder"/>, on another disk.</summary>
+    public bool KeepCopy { get; init; }
+    public string? CopyFolder { get; init; }
+    public VaultCopyList Copies { get; init; } = VaultCopyList.Empty;
     public RecentVaultList RecentVaults { get; init; } = RecentVaultList.Empty;
     /// <summary>Password generator length and character sets; the generated password is never stored.</summary>
     public PasswordOptions Generator { get; init; } = new();
@@ -57,7 +104,18 @@ public sealed record WindowLayout
             CompactHeight = compactHeight, FoldersWidth = folders, ListWidth = list,
             // A number outside the enum (a hand-edited or newer file) means the default order.
             FolderSort = Enum.IsDefined(FolderSort) ? FolderSort : default,
-            ItemSort = Enum.IsDefined(ItemSort) ? ItemSort : default,
+            DefaultItemSort = Enum.IsDefined(DefaultItemSort) ? DefaultItemSort : default,
+            PastFiles = PastFileChoices.Contains(PastFiles) ? PastFiles : 3,
+            HistoryVersions = HistoryVersionChoices.Contains(HistoryVersions) ? HistoryVersions : 10,
+            HistoryAttachmentMegabytes = HistoryAttachmentChoices.Contains(HistoryAttachmentMegabytes) ? HistoryAttachmentMegabytes : 1,
+            BasketDays = BasketDays is { } days && BasketChoices.Contains(days) ? days : null,
+            SaveView = Enum.IsDefined(SaveView) ? SaveView : default,
+            AutoCloseMinutes = IdleWatch.Choices.Contains(AutoCloseMinutes) ? AutoCloseMinutes : 0,
+            Font = FontNames.Known(Font),
+            Theme = ThemeNames.Known(Theme).Id,
+            // Without a folder there is nowhere to write.
+            KeepCopy = KeepCopy && VaultCopyList.CleanFolder(CopyFolder) is not null, CopyFolder = VaultCopyList.CleanFolder(CopyFolder),
+            Copies = Copies ?? VaultCopyList.Empty,
             RecentVaults = (RecentVaults ?? RecentVaultList.Empty).Normalize(),
             Generator = (Generator ?? new()).Normalize()
         };
@@ -86,7 +144,7 @@ public sealed record WindowLayout
 public static class WindowLayoutStore
 {
     private static readonly JsonSerializerOptions Options = new() { WriteIndented = true };
-    private const int MaxFileBytes = 16 * 1024;
+    private const int MaxFileBytes = 256 * 1024;
 
     public static WindowLayout Load(string path)
     {

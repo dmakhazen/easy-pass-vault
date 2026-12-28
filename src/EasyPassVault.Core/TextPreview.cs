@@ -73,5 +73,7 @@ public static class TextPreview
         {
             return new(text, false, TextPreviewWarning.InvalidJson, ex.LineNumber is { } line ? line + 1 : null);
         }
+        // Half of a surrogate pair, written as "\ud83d" or as it is: such a text can be read but not put together again.
+        catch (Exception ex) when (ex is InvalidOperationException or ArgumentException) { return new(text, false, TextPreviewWarning.InvalidJson); }
     }
 }

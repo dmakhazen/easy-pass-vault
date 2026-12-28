@@ -1,0 +1,95 @@
+<!-- The start screen (window-start-github.html, 8 and 11): its buttons, rows of recent files, language choice and links. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:EasyPassVault.App">
+ <!-- Shown only while the keyboard is used to move between the buttons. -->
+ <Style x:Key="StartFocus"><Setter Property="Control.Template"><Setter.Value><ControlTemplate><Rectangle Margin="-3" Stroke="{x:Static local:Paint.Accent}" StrokeThickness="2" RadiusX="9" RadiusY="9"/></ControlTemplate></Setter.Value></Setter></Style>
+ <Style x:Key="StartButton" TargetType="Button">
+  <Setter Property="MinHeight" Value="46"/><Setter Property="Padding" Value="12,4"/><Setter Property="FontSize" Value="14"/><Setter Property="Foreground" Value="{x:Static local:Paint.Text}"/>
+  <Setter Property="Background" Value="{x:Static local:Paint.Control}"/><Setter Property="BorderBrush" Value="{x:Static local:Paint.StartControlLine}"/><Setter Property="Cursor" Value="Hand"/><Setter Property="FocusVisualStyle" Value="{StaticResource StartFocus}"/>
+  <Setter Property="Template">
+   <Setter.Value>
+    <ControlTemplate TargetType="Button">
+     <Border x:Name="Surface" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="7" Padding="{TemplateBinding Padding}">
+      <TextBlock Text="{TemplateBinding Content}" TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+     </Border>
+     <ControlTemplate.Triggers>
+      <Trigger Property="IsPressed" Value="True"><Setter TargetName="Surface" Property="Opacity" Value="0.8"/></Trigger>
+      <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Surface" Property="Opacity" Value="{Binding OffButton, Source={x:Static local:ThemeState.Now}}"/></Trigger>
+       <MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding IsEnabled, RelativeSource={RelativeSource Self}}" Value="False"/><Condition Binding="{Binding IsDefault, Source={x:Static local:ThemeState.Now}}" Value="False"/></MultiDataTrigger.Conditions>
+        <Setter Property="Foreground" Value="{x:Static local:Paint.DisabledInk}"/><Setter TargetName="Surface" Property="TextElement.Foreground" Value="{x:Static local:Paint.DisabledInk}"/><Setter TargetName="Surface" Property="Background" Value="{x:Static local:Paint.DisabledBack}"/><Setter TargetName="Surface" Property="BorderBrush" Value="{x:Static local:Paint.Line}"/>
+       </MultiDataTrigger>
+     </ControlTemplate.Triggers>
+    </ControlTemplate>
+   </Setter.Value>
+  </Setter>
+  <Style.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{x:Static local:Paint.ControlHover}"/></Trigger></Style.Triggers>
+ </Style>
+ <Style x:Key="StartPrimary" TargetType="Button" BasedOn="{StaticResource StartButton}">
+  <Setter Property="Background" Value="{x:Static local:Paint.Accent}"/><Setter Property="BorderBrush" Value="{x:Static local:Paint.Accent}"/><Setter Property="Foreground" Value="{x:Static local:Paint.OnAccent}"/>
+  <Style.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{x:Static local:Paint.AccentHover}"/></Trigger></Style.Triggers>
+ </Style>
+ <!-- A recent file under the card. -->
+ <Style x:Key="StartRow" TargetType="Button">
+  <Setter Property="Padding" Value="12,9"/><Setter Property="Margin" Value="0,0,0,6"/><Setter Property="Background" Value="{x:Static local:Paint.Surface}"/><Setter Property="BorderBrush" Value="{x:Static local:Paint.Line}"/>
+  <Setter Property="Cursor" Value="Hand"/><Setter Property="FocusVisualStyle" Value="{StaticResource StartFocus}"/>
+  <Setter Property="Template">
+   <Setter.Value>
+    <ControlTemplate TargetType="Button">
+     <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="7" Padding="{TemplateBinding Padding}"><ContentPresenter RecognizesAccessKey="False"/></Border>
+    </ControlTemplate>
+   </Setter.Value>
+  </Setter>
+  <Style.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{x:Static local:Paint.CardHover}"/><Setter Property="BorderBrush" Value="{x:Static local:Paint.CardLineHover}"/></Trigger></Style.Triggers>
+ </Style>
+ <!-- One of the languages. A toggle button, so a screen reader tells which one is chosen. -->
+ <Style x:Key="StartLanguage" TargetType="ToggleButton">
+  <Setter Property="Height" Value="32"/><Setter Property="FontSize" Value="13.5"/><Setter Property="Foreground" Value="{x:Static local:Paint.Text}"/><Setter Property="Background" Value="{x:Static local:Paint.ControlPlain}"/><Setter Property="BorderBrush" Value="{x:Static local:Paint.EntranceLine}"/>
+  <Setter Property="Cursor" Value="Hand"/><Setter Property="FocusVisualStyle" Value="{StaticResource StartFocus}"/>
+  <Setter Property="Template">
+   <Setter.Value>
+    <ControlTemplate TargetType="ToggleButton">
+     <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="7" Padding="4,0"><ContentPresenter RecognizesAccessKey="False" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+    </ControlTemplate>
+   </Setter.Value>
+  </Setter>
+  <Style.Triggers>
+   <Trigger Property="IsMouseOver" Value="True"><Setter Property="BorderBrush" Value="{x:Static local:Paint.Accent}"/></Trigger>
+   <Trigger Property="IsChecked" Value="True"><Setter Property="Background" Value="{x:Static local:Paint.Accent}"/><Setter Property="BorderBrush" Value="{x:Static local:Paint.Focus}"/><Setter Property="Foreground" Value="{x:Static local:Paint.OnAccent}"/><Setter Property="FontWeight" Value="SemiBold"/></Trigger>
+  </Style.Triggers>
+ </Style>
+ <!-- The badge with the link to the source code: dark with the mark of GitHub, then green. The rules of GitHub: the mark is white or black, a quarter of its size stays free around it. Content: the words of the green part. -->
+ <Style x:Key="StartBadge" TargetType="Button">
+  <Setter Property="Foreground" Value="{x:Static local:Paint.OnGitHub}"/><Setter Property="FontSize" Value="13"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Height" Value="30"/>
+  <Setter Property="Cursor" Value="Hand"/><Setter Property="FocusVisualStyle" Value="{StaticResource StartFocus}"/>
+  <Setter Property="Template">
+   <Setter.Value>
+    <ControlTemplate TargetType="Button">
+     <StackPanel Orientation="Horizontal">
+      <Border Background="{x:Static local:Paint.GitHubBack}" CornerRadius="7,0,0,7" Padding="12,0">
+       <StackPanel Orientation="Horizontal">
+        <local:StartIcon Data="{StaticResource GitHubIcon}" Units="98,96" Fill="{x:Static local:Paint.OnGitHub}" Width="17" Height="17" VerticalAlignment="Center"/>
+        <TextBlock Text="GitHub" Margin="7,0,0,0" VerticalAlignment="Center"/>
+       </StackPanel>
+      </Border>
+      <Border x:Name="Words" Background="{x:Static local:Paint.Accent}" CornerRadius="0,7,7,0" Padding="12,0" TextElement.Foreground="{x:Static local:Paint.OnAccent}"><ContentPresenter RecognizesAccessKey="False" VerticalAlignment="Center"/></Border>
+     </StackPanel>
+     <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Words" Property="Background" Value="{x:Static local:Paint.AccentDeep}"/></Trigger></ControlTemplate.Triggers>
+    </ControlTemplate>
+   </Setter.Value>
+  </Setter>
+ </Style>
+ <!-- The same link in the bottom line of the window, on the screen with the recent files. Content: its words. -->
+ <Style x:Key="StartFootLink" TargetType="Button">
+  <Setter Property="Foreground" Value="{x:Static local:Paint.AccentInk}"/><Setter Property="FontSize" Value="12.5"/><Setter Property="Cursor" Value="Hand"/><Setter Property="FocusVisualStyle" Value="{StaticResource StartFocus}"/>
+  <Setter Property="Template">
+   <Setter.Value>
+    <ControlTemplate TargetType="Button">
+     <StackPanel Orientation="Horizontal" Background="Transparent">
+      <local:StartIcon Data="{StaticResource GitHubIcon}" Units="98,96" Fill="{x:Static local:Paint.GitHubMark}" Width="16" Height="16" VerticalAlignment="Center"/>
+      <TextBlock x:Name="Words" Text="{TemplateBinding Content}" Margin="6,0,0,0" VerticalAlignment="Center"/>
+     </StackPanel>
+     <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Words" Property="TextDecorations" Value="Underline"/></Trigger></ControlTemplate.Triggers>
+    </ControlTemplate>
+   </Setter.Value>
+  </Setter>
+ </Style>
+</ResourceDictionary>

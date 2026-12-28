@@ -12,11 +12,10 @@ namespace EasyPassVault.App;
 /// </summary>
 public partial class MainWindow
 {
-    private sealed record AttachmentRow(VaultAttachment Attachment, string Badge, string Name, string Info, Brush Tint,
-        Visibility PreviewVisibility, Thickness Separator);
+    private sealed record AttachmentRow(VaultAttachment Attachment, string Badge, string Name, string Info, Brush Tint, Brush Ink,
+        Visibility PreviewVisibility, Thickness Separator, TextQuery Query);
 
-    private static readonly Brush[] AttachmentTints = new[] { "#CFE3D6", "#E8DDBD", "#D5DEE8" }
-        .Select(color => (Brush)new BrushConverter().ConvertFromString(color)!).ToArray();
+    private static readonly Brush[] AttachmentTints = [Paint.Badge1, Paint.Badge2, Paint.Badge3];
 
     // Dialogs are delegates so the WPF tests can answer them; the defaults show the real dialogs.
     private Func<string, string, string, bool> confirm = null!;
@@ -50,7 +49,8 @@ public partial class MainWindow
 
     /// <summary>The vault file size once the pending drafts are saved (the file itself when nothing is pending).</summary>
     private long EstimatedVaultSize() => session is null ? 0
-        : VaultAttachments.EstimateSize(session.FileSize, pendingItems.Values.Select(pending => (pending.Item, pending.Original)));
+        : VaultAttachments.EstimateSize(session.FileSize, pendingItems.Values.Select(pending => (pending.Item, pending.Original))
+            .Concat((KeepsDeleted ? purgedItems.Values : deletedItems.Values.Concat(purgedItems.Values)).Select(item => (item with { Attachments = [] }, (VaultItem?)item))));
 
     private string AttachmentInfo(VaultAttachment attachment)
     {
@@ -72,14 +72,14 @@ public partial class MainWindow
     {
         var attachments = draft?.Attachments ?? [];
         AttachmentsTitle.Text = T("Вложения · {0}").Replace("{0}", attachments.Count.ToString(UiCulture));
-        AttachmentsTotal.Text = attachments.Count == 0 ? T("хранятся внутри зашифрованного файла")
-            : T("всего {0} · хранятся внутри зашифрованного файла")
-                .Replace("{0}", VersionsWindow.FormatSize(VaultAttachments.TotalSize(attachments), T, UiCulture));
+        AttachmentsTotal.Text = attachments.Count == 0 ? ""
+            : T("всего {0}").Replace("{0}", VersionsWindow.FormatSize(VaultAttachments.TotalSize(attachments), T, UiCulture));
         AttachmentList.ItemsSource = attachments.Select((attachment, index) => new AttachmentRow(attachment,
             VaultAttachments.Badge(attachment.Name), attachment.Name, AttachmentInfo(attachment),
-            AttachmentTints[index % AttachmentTints.Length],
+            AttachmentTints[index % AttachmentTints.Length], BadgeInks[index % BadgeInks.Length],
             VaultAttachments.CanPreview(attachment.Name) ? Visibility.Visible : Visibility.Collapsed,
-            new Thickness(0, 0, 0, index == attachments.Count - 1 ? 0 : 1))).ToArray();
+            new Thickness(0, 0, 0, index == attachments.Count - 1 ? 0 : 1), SearchQuery)).ToArray();
+        markedFiles = SearchQuery;
         AttachmentListBorder.Visibility = attachments.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
         UpdateVaultSpace();
     }
@@ -133,6 +133,7 @@ public partial class MainWindow
                 return false;
         }
 
+        if (draft is null) return false; // The question was open so long that the vault was closed.
         var names = draft.Attachments.Select(attachment => attachment.Name).ToList();
         var plan = new List<(string Path, string Name)>();
         foreach (var file in files)
@@ -172,8 +173,8 @@ public partial class MainWindow
 
     private void HighlightDropZone(bool on)
     {
-        DropOutline.Fill = (Brush)new BrushConverter().ConvertFromString(on ? "#DDEEE3" : "#F1F7F3")!;
-        DropOutline.Stroke = (Brush)new BrushConverter().ConvertFromString(on ? "#2F7059" : "#7FA895")!;
+        DropOutline.Fill = on ? Paint.DropOver : Paint.DropBack;
+        DropOutline.Stroke = on ? Paint.Accent : Paint.DropLine;
     }
 
     private void AttachmentDrop(object sender, DragEventArgs e)
@@ -215,23 +216,39 @@ public partial class MainWindow
         if (kind == PreviewKind.None) return;
         if (kind == PreviewKind.Image)
         {
-            if (CreateAttachmentPreview(attachment) is { } image) showAttachmentWindow(image);
+            if (CreateAttachmentPreview(attachment) is { } image) ShowAttachmentWindow(image);
             else ShowError(T("Не удалось показать картинку: формат не поддерживается или файл повреждён."));
             return;
         }
         if (attachment.Size > TextPreview.AskAboveBytes && !confirm(T("Просмотр"),
             T("Вложение больше 20 МБ ({0}). Просмотр может открываться медленно. Открыть?")
-                .Replace("{0}", VersionsWindow.FormatSize(attachment.Size, T, UiCulture)), T("Открыть"))) return;
+                .Replace("{0}", VersionsWindow.FormatSize(attachment.Size, T, UiCulture)), T("Открыть")) || session is null) return;
         // Decoding and formatting run off the UI thread; the window itself is made here.
         TextPreviewResult? result = null;
         if (!await Run(T("Открываю…"), () => result = TextPreview.Build(attachment.Content.ReadBytes(), kind == PreviewKind.Json))) return;
-        showAttachmentWindow(CreateTextPreview(attachment.Name, result!));
+        ShowAttachmentWindow(CreateTextPreview(attachment.Name, result!));
+    }
+
+    /// <summary>The open windows with contents of the vault: they go away together with it.</summary>
+    private readonly List<Window> attachmentWindows = [];
+
+    private void ShowAttachmentWindow(Window window)
+    {
+        attachmentWindows.Add(window);
+        window.Closed += (_, _) => attachmentWindows.Remove(window);
+        showAttachmentWindow(window);
+    }
+
+    private void CloseAttachmentWindows()
+    {
+        foreach (var window in attachmentWindows.ToArray()) window.Close();
+        attachmentWindows.Clear();
     }
 
     private async void SaveAttachmentClick(object sender, RoutedEventArgs e)
     {
         if (busy || RowAttachment(sender) is not { } attachment) return;
-        if (pickAttachmentTarget(attachment.Name) is not { } path) return;
+        if (pickAttachmentTarget(attachment.Name) is not { } path || session is null) return;
         if (await Run(T("Сохранение…"), () => VaultAttachments.SaveAs(attachment, path)))
             Status.Text = T("Вложение сохранено");
     }
@@ -239,7 +256,7 @@ public partial class MainWindow
     private void RemoveAttachmentClick(object sender, RoutedEventArgs e)
     {
         if (busy || draft is null || RowAttachment(sender) is not { } attachment) return;
-        if (!confirm(T("Удалить вложение"), T("Удалить вложение «{0}»?").Replace("{0}", attachment.Name), T("Удалить"))) return;
+        if (!confirm(T("Удалить вложение"), T("Удалить вложение «{0}»?").Replace("{0}", attachment.Name), T("Удалить")) || draft is null) return;
         SetAttachments(draft.Attachments.Where(item => !ReferenceEquals(item, attachment)).ToList());
         Status.Text = T("Вложение удалено. Сохраните хранилище.");
     }

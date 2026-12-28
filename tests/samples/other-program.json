@@ -1,0 +1,152 @@
+{
+  "Version": 1,
+  "Folders": [
+    {
+      "Id": "6BCEDBCCCD0C9044898B77F03E73E38B",
+      "Parent": null,
+      "Name": "Корень хранилища"
+    },
+    {
+      "Id": "7D199F81787D9A4BAC818B2BF87E9933",
+      "Parent": "6BCEDBCCCD0C9044898B77F03E73E38B",
+      "Name": "Банк"
+    },
+    {
+      "Id": "577C240A32525D4FB7C97D6651008759",
+      "Parent": "7D199F81787D9A4BAC818B2BF87E9933",
+      "Name": "Банк"
+    },
+    {
+      "Id": "E2A6F780BD1537429085A2394AC1B0AD",
+      "Parent": "577C240A32525D4FB7C97D6651008759",
+      "Name": "Глубже"
+    },
+    {
+      "Id": "54EDC9FBD05CB349A3F0D262F4FC5C7F",
+      "Parent": "6BCEDBCCCD0C9044898B77F03E73E38B",
+      "Name": "Корзина"
+    },
+    {
+      "Id": "4FF9755D641F8D43BA9A46EBB09760E9",
+      "Parent": "6BCEDBCCCD0C9044898B77F03E73E38B",
+      "Name": "Шаблоны"
+    }
+  ],
+  "Items": [
+    {
+      "Id": "E8B21E7918885B4AA5C96A01D616D653",
+      "Folder": "6BCEDBCCCD0C9044898B77F03E73E38B",
+      "Kind": "Login",
+      "Title": "В корне",
+      "Login": "root-demo",
+      "Password": "Fictional-root",
+      "Site": "",
+      "Text": "",
+      "Files": [],
+      "Expires": null
+    },
+    {
+      "Id": "F7239FB6C807FD4EB8866352C6C59CC4",
+      "Folder": "7D199F81787D9A4BAC818B2BF87E9933",
+      "Kind": "Login",
+      "Title": "Карта",
+      "Login": "demo",
+      "Password": "Fictional-card-14",
+      "Site": "",
+      "Text": "заметка\nдве строки",
+      "Files": [
+        {
+          "Name": "чек.txt",
+          "Size": 29,
+          "Hash": "0004D95D5059DACCD858E6D5D5BF7D97B7A9DD64B9D79BA67E8594B0DDD11D78"
+        }
+      ],
+      "Expires": "2098-03-04"
+    },
+    {
+      "Id": "E02BA3AB32EB3140944E30E074EEBFB0",
+      "Folder": "7D199F81787D9A4BAC818B2BF87E9933",
+      "Kind": "Login",
+      "Title": "С ключом кода другой программы",
+      "Login": "demo",
+      "Password": "Fictional-otp",
+      "Site": "",
+      "Text": "",
+      "Files": [],
+      "Expires": null
+    },
+    {
+      "Id": "9713A476558B8B49B31ED8C4A6744DE7",
+      "Folder": "577C240A32525D4FB7C97D6651008759",
+      "Kind": "Login",
+      "Title": "Тёзка",
+      "Login": "a",
+      "Password": "1",
+      "Site": "",
+      "Text": "",
+      "Files": [],
+      "Expires": null
+    },
+    {
+      "Id": "CE75AD06B6C45343A155A6A6ADA6D3F9",
+      "Folder": "577C240A32525D4FB7C97D6651008759",
+      "Kind": "Login",
+      "Title": "Тёзка",
+      "Login": "b",
+      "Password": "2",
+      "Site": "",
+      "Text": "",
+      "Files": [],
+      "Expires": null
+    },
+    {
+      "Id": "6AA983DD247DB145B18A3AA6128A99DC",
+      "Folder": "54EDC9FBD05CB349A3F0D262F4FC5C7F",
+      "Kind": "Login",
+      "Title": "Удалённая в корзину",
+      "Login": "x",
+      "Password": "Fictional-bin",
+      "Site": "",
+      "Text": "",
+      "Files": [],
+      "Expires": null
+    },
+    {
+      "Id": "E11EB48AAFBCD941A61EA1CB28C1FD2F",
+      "Folder": "4FF9755D641F8D43BA9A46EBB09760E9",
+      "Kind": "Login",
+      "Title": "Шаблон",
+      "Login": "",
+      "Password": "",
+      "Site": "",
+      "Text": "",
+      "Files": [],
+      "Expires": null
+    }
+  ],
+  "Codes": [],
+  "History": [
+    "E8B21E7918885B4AA5C96A01D616D653/d20261227173123<* 9AB06FB900BF13EA9F523D96",
+    "F7239FB6C807FD4EB8866352C6C59CC4/d20260901080000< 7E7091202948996A555CA36E",
+    "F7239FB6C807FD4EB8866352C6C59CC4/d20260902080000< 42F24A60EFB0C52595DBE12B",
+    "F7239FB6C807FD4EB8866352C6C59CC4/d20260903080000< 669BCBE2193EE994B589C5BE",
+    "F7239FB6C807FD4EB8866352C6C59CC4/d20260904080000< 83B9536D31C2638ADD31F745",
+    "F7239FB6C807FD4EB8866352C6C59CC4/d20260905080000< 7C85C0739D02F36D3F02AA02",
+    "F7239FB6C807FD4EB8866352C6C59CC4/d20260906080000< 5FC71BB70EA230C8E8DB710C",
+    "F7239FB6C807FD4EB8866352C6C59CC4/d20260907080000< EF3A63F6309881DABCB4DAF2",
+    "F7239FB6C807FD4EB8866352C6C59CC4/d20260908080000< AA2CDD3967CC553EE8311D02",
+    "F7239FB6C807FD4EB8866352C6C59CC4/d20260909080000< 739FBFFEC90BFCE922D8FBBA",
+    "F7239FB6C807FD4EB8866352C6C59CC4/d20260910080000< 493CC59B4CF4B7C4033D1707",
+    "F7239FB6C807FD4EB8866352C6C59CC4/d20260911080000< CE32A8F7956EA252DAB63BF2",
+    "F7239FB6C807FD4EB8866352C6C59CC4/d20260912080000< 2341FB212540DA1B0E0710D8",
+    "F7239FB6C807FD4EB8866352C6C59CC4/d20260913080000< AD713315D2B2080B390721FD",
+    "F7239FB6C807FD4EB8866352C6C59CC4/d20261227173123< 0167E9F37BA34B678F2996F2",
+    "F7239FB6C807FD4EB8866352C6C59CC4/d20260914080000<* C22876490E6539FACE498618",
+    "E02BA3AB32EB3140944E30E074EEBFB0/d20261227173123<* C3080482D1C1F4FAF727E9B9",
+    "9713A476558B8B49B31ED8C4A6744DE7/d20261227173123<* AFB5C1AB1FB7EC25D83432CB",
+    "CE75AD06B6C45343A155A6A6ADA6D3F9/d20261227173123<* 36AAC3EC6F13AC8CC295E012",
+    "6AA983DD247DB145B18A3AA6128A99DC/d20261227173123<* 3844EB792882FB126FC0C4F3",
+    "E11EB48AAFBCD941A61EA1CB28C1FD2F/d20261227173123<* F01C0FA7DFEE5FA38B6A29DD"
+  ],
+  "Journal": []
+}

@@ -3,7 +3,7 @@ using System.Globalization;
 namespace EasyPassVault.Core;
 
 public enum FolderSort { NameAscending, NameDescending }
-public enum ItemSort { NameAscending, NameDescending, ModifiedNewest, ModifiedOldest }
+public enum ItemSort { NameAscending, ModifiedNewest }
 
 /// <summary>Display order only: nothing here changes the vault or is written to it.</summary>
 public static class VaultSorting
@@ -51,13 +51,7 @@ public static class VaultSorting
     {
         title ??= item => item.DisplayTitle;
         var names = NameComparer(culture);
-        return (sort switch
-        {
-            ItemSort.NameDescending => items.OrderByDescending(title, names),
-            ItemSort.ModifiedNewest => items.OrderByDescending(item => item.Modified ?? DateTime.MaxValue).ThenBy(title, names),
-            ItemSort.ModifiedOldest => items.OrderBy(item => item.Modified ?? DateTime.MaxValue).ThenBy(title, names),
-            _ => items.OrderBy(title, names)
-        }).ToList();
+        return (sort == ItemSort.ModifiedNewest ? items.OrderByDescending(item => item.Modified ?? DateTime.MaxValue).ThenBy(title, names) : items.OrderBy(title, names)).ToList();
     }
 }
 

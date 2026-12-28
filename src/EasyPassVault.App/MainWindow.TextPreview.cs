@@ -24,7 +24,8 @@ public partial class MainWindow
         PlainViewButton.Style = (Style)FindResource(jsonView ? "Segment" : "SegmentActive");
         JsonViewButton.Style = (Style)FindResource(jsonView ? "SegmentActive" : "Segment");
         // The generator needs an open item whose text can be edited: the JSON view is read-only.
-        GeneratePasswordButton.IsEnabled = draft is not null && !jsonView;
+        GeneratePasswordButton.IsEnabled = draft is not null && oldShown is null && !ReadingOpen && !jsonView;
+        FitTextTools();
     }
 
     private void SetJsonView(bool on)

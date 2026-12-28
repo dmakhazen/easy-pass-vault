@@ -1,0 +1,49 @@
+<!-- The colours and icons in the menu of a folder (window-folder-colors.html). The colours themselves are in App.xaml, "Folder.…". -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:local="clr-namespace:EasyPassVault.App" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+ <!-- A part of the menu with buttons of its own: not an item, nothing happens between the buttons. -->
+ <Style x:Key="FolderMenuPart" TargetType="MenuItem">
+  <Setter Property="Foreground" Value="{x:Static local:Paint.TextRow}"/><Setter Property="Focusable" Value="False"/><Setter Property="StaysOpenOnClick" Value="True"/>
+  <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="MenuItem"><Border Background="Transparent"><ContentPresenter ContentSource="Header"/></Border></ControlTemplate></Setter.Value></Setter>
+ </Style>
+ <Style x:Key="FolderMenuTitle" TargetType="TextBlock"><Setter Property="FontSize" Value="12.5"/><Setter Property="Foreground" Value="{StaticResource Secondary}"/><Setter Property="Margin" Value="13,5,10,3"/></Style>
+ <Style x:Key="FolderChoiceFocus"><Setter Property="Control.Template"><Setter.Value><ControlTemplate><Rectangle Margin="-2" Stroke="{x:Static local:Paint.Focus}" StrokeThickness="2" RadiusX="8" RadiusY="8"/></ControlTemplate></Setter.Value></Setter></Style>
+ <!-- One colour. Background: the colour. -->
+ <Style x:Key="FolderColorChoice" TargetType="ToggleButton">
+  <Setter Property="Width" Value="30"/><Setter Property="Height" Value="30"/><Setter Property="Cursor" Value="Hand"/><Setter Property="FocusVisualStyle" Value="{StaticResource FolderChoiceFocus}"/>
+  <Setter Property="Template">
+   <Setter.Value>
+    <ControlTemplate TargetType="ToggleButton">
+     <Grid Background="Transparent">
+      <Ellipse x:Name="Ring" Stroke="Transparent" StrokeThickness="2"/>
+      <Ellipse Fill="{TemplateBinding Background}" Margin="5"/>
+     </Grid>
+     <ControlTemplate.Triggers>
+      <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Ring" Property="Stroke" Value="{x:Static local:Paint.PickLine}"/></Trigger>
+      <Trigger Property="IsChecked" Value="True"><Setter TargetName="Ring" Property="Stroke" Value="{x:Static local:Paint.Text}"/></Trigger>
+     </ControlTemplate.Triggers>
+    </ControlTemplate>
+   </Setter.Value>
+  </Setter>
+ </Style>
+ <!-- One icon. Foreground: the colour of the folder, the chosen icon lies on a pale spot of it. -->
+ <Style x:Key="FolderIconChoice" TargetType="ToggleButton">
+  <Setter Property="Width" Value="30"/><Setter Property="Height" Value="29"/><Setter Property="Margin" Value="0,0,1,1"/><Setter Property="Cursor" Value="Hand"/><Setter Property="FocusVisualStyle" Value="{StaticResource FolderChoiceFocus}"/>
+  <Setter Property="Template">
+   <Setter.Value>
+    <ControlTemplate TargetType="ToggleButton">
+     <Grid Background="Transparent">
+      <Border x:Name="Spot" CornerRadius="6" Background="Transparent"/>
+      <Border x:Name="Frame" CornerRadius="6" BorderThickness="1" BorderBrush="Transparent"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+     </Grid>
+     <ControlTemplate.Triggers>
+      <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Spot" Property="Background" Value="{x:Static local:Paint.MenuHover}"/></Trigger>
+      <Trigger Property="IsChecked" Value="True">
+       <Setter TargetName="Spot" Property="Background" Value="{Binding Foreground, RelativeSource={RelativeSource TemplatedParent}}"/><Setter TargetName="Spot" Property="Opacity" Value="0.14"/>
+       <Setter TargetName="Frame" Property="BorderBrush" Value="{x:Static local:Paint.Text}"/>
+      </Trigger>
+     </ControlTemplate.Triggers>
+    </ControlTemplate>
+   </Setter.Value>
+  </Setter>
+ </Style>
+</ResourceDictionary>

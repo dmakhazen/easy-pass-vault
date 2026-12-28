@@ -21,8 +21,9 @@ public partial class MainWindow
 
     private void RestoreWindowLayout()
     {
-        layout = WindowLayoutStore.Load(layoutPath).Normalize(Screens);
+        layout = FirstStart.Load(layoutPath).Normalize(Screens);
         compact = layout.Compact;
+        itemSort = layout.DefaultItemSort;
         ApplyWindowSize();
         if (layout.Left is { } left && layout.Top is { } top)
         {
@@ -93,32 +94,41 @@ public partial class MainWindow
         UpdateVaultHeader();
     }
 
-    private void CompactViewClick(object sender, RoutedEventArgs e) => SetCompact(true);
-    private void WideViewClick(object sender, RoutedEventArgs e) => SetCompact(false);
-
     private void ApplyViewMode()
     {
         Visibility wideOnly = compact ? Visibility.Collapsed : Visibility.Visible;
         Visibility compactOnly = compact ? Visibility.Visible : Visibility.Collapsed;
-        ViewSwitch.Visibility = SaveShortcut.Visibility = SaveVersionButton.Visibility = LockLabel.Visibility =
-            FolderTitle.Visibility = GeneratorLabel.Visibility = wideOnly;
-        ExpandButton.Visibility = LockIcon.Visibility = BackButton.Visibility = CompactFolderPicker.Visibility = compactOnly;
+        SaveShortcut.Visibility = SaveFillingShortcut1.Visibility = SaveFillingShortcut2.Visibility = LockLabel.Visibility =
+            GeneratorLabel.Visibility = wideOnly;
+        LockIcon.Visibility = BackButton.Visibility = OldBack.Visibility = compactOnly;
+        if (!searchStrip) CompactFolderPicker.Visibility = compactOnly;
         LockButton.Style = GeneratePasswordButton.Style = (Style)FindResource(compact ? "HeaderIcon" : "Header");
-        EditorFields.Margin = compact ? new Thickness(16, 14, 16, 14) : new Thickness(28, 22, 28, 22);
+        HeaderBar.Padding = new Thickness(compact ? 12 : 16, 0, compact ? 12 : 16, 0);
+        HeaderName.Margin = compact ? new Thickness(9, 0, 2, 0) : new Thickness(14, 0, 6, 0);
+        EditorFields.Margin = OldFields.Margin = compact ? new Thickness(16, 12, 16, 14) : new Thickness(26, 18, 24, 20);
+        TitleField.FontSize = OldTitle.FontSize = compact ? 19 : 22;
+        RefreshHistory();
+        ShowSaving(); // The window with the steps, if it is open, has another place in the other view.
+        CloseExpiry();
+        UpdateTitleMarks();
+        CloseChanges();
+        ApplyOtpViewMode();
+        ShowFormat();
         ApplyAreas();
     }
 
     /// <summary>Wide: folders, list and editor side by side. Compact: the list, or the opened item in its place.</summary>
     private void ApplyAreas()
     {
+        ApplyOtpArea();
         var wanted = (compact, compact && draft is not null);
-        if (appliedAreas == wanted) return;
+        if (appliedAreas == wanted) { ApplySearchStrip(); return; }
         RememberColumns();
         appliedAreas = wanted;
         bool editorOnly = wanted.Item2;
         FoldersPane.Visibility = FoldersSplitter.Visibility = ListSplitter.Visibility =
             compact ? Visibility.Collapsed : Visibility.Visible;
-        ListPane.Visibility = editorOnly ? Visibility.Collapsed : Visibility.Visible;
+        ApplySearchStrip();
         EditorPane.Visibility = compact && !editorOnly ? Visibility.Collapsed : Visibility.Visible;
         var star = new GridLength(1, GridUnitType.Star);
         var none = new GridLength(0);
@@ -159,42 +169,34 @@ public partial class MainWindow
 
     private void MenuClick(object sender, RoutedEventArgs e)
     {
-        MainMenu.PlacementTarget = MenuButton;
+        MainMenu.PlacementTarget = sender as UIElement ?? MenuButton; // The first start screen has its own button.
         MainMenu.IsOpen = true;
     }
 
-    // Sort order is a view setting: it lives in the layout file and never reaches the vault.
-    private static readonly (ItemSort Sort, string Label)[] ItemSorts =
-    [
-        (ItemSort.NameAscending, "По названию А→Я"), (ItemSort.NameDescending, "По названию Я→А"),
-        (ItemSort.ModifiedNewest, "По дате: сначала новые"), (ItemSort.ModifiedOldest, "По дате: сначала старые")
-    ];
-
+    // The order is a view setting: it never reaches the vault.
     private void ApplySortTexts()
     {
-        if (ItemSortMenu.Items.Count == 0)
-            foreach (var (sort, _) in ItemSorts)
-            {
-                var item = new MenuItem { Tag = sort };
-                item.Click += (_, _) => SetItemSort(sort);
-                ItemSortMenu.Items.Add(item);
-            }
-        foreach (MenuItem item in ItemSortMenu.Items)
-        {
-            var sort = (ItemSort)item.Tag;
-            item.Header = T(ItemSorts.First(entry => entry.Sort == sort).Label);
-            item.IsChecked = sort == layout.ItemSort;
-        }
-        ItemSortButton.Content = T(ItemSorts.First(entry => entry.Sort == layout.ItemSort).Label);
+        SortByName.Content = T("А→Я");
+        SortByDate.Content = T("По дате");
+        SortByName.IsChecked = itemSort == ItemSort.NameAscending;
+        SortByDate.IsChecked = itemSort == ItemSort.ModifiedNewest;
+        System.Windows.Automation.AutomationProperties.SetName(SortByName, T("Сортировка") + ": " + T("А→Я"));
+        System.Windows.Automation.AutomationProperties.SetName(SortByDate, T("Сортировка") + ": " + T("По дате"));
         FolderSortButton.Content = T(layout.FolderSort == FolderSort.NameDescending ? "Я→А" : "А→Я");
     }
 
+    private void SortByNameClick(object sender, RoutedEventArgs e) => SetItemSort(ItemSort.NameAscending);
+    private void SortByDateClick(object sender, RoutedEventArgs e) => SetItemSort(ItemSort.ModifiedNewest);
+
+    /// <summary>Until the program is closed; the setting stays as it is.</summary>
     private void SetItemSort(ItemSort sort)
     {
-        if (busy || sort == layout.ItemSort) return;
-        layout = layout with { ItemSort = sort };
-        ApplySortTexts();
-        if (session is not null) RefreshLists();
+        bool changed = !busy && sort != itemSort;
+        if (changed) itemSort = sort;
+        ApplySortTexts(); // A click on the chosen button must not uncheck it.
+        if (!changed || session is null) return;
+        RefreshLists();
+        UpdateSearchMarks(center: false);
     }
 
     private void SetFolderSort(FolderSort sort)
@@ -205,18 +207,12 @@ public partial class MainWindow
         if (session is not null) RefreshLists();
     }
 
-    private void ItemSortClick(object sender, RoutedEventArgs e)
-    {
-        ItemSortMenu.PlacementTarget = ItemSortButton;
-        ItemSortMenu.IsOpen = true;
-    }
-
     private void FolderSortClick(object sender, RoutedEventArgs e) =>
         SetFolderSort(layout.FolderSort == FolderSort.NameDescending ? FolderSort.NameAscending : FolderSort.NameDescending);
 
     private void CompactFolderChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (!updating && CompactFolderPicker.SelectedItem is FolderInfo folder) SelectFolder(folder.Id);
+        if (!updating && ((ComboBox)sender).SelectedItem is FolderInfo folder) SelectFolder(folder.Id);
     }
 
     private void BackToListClick(object sender, RoutedEventArgs e)
@@ -226,5 +222,7 @@ public partial class MainWindow
         draft = original = null;
         RefreshLists();
         ShowDraft();
+        // The search is still on: the caret goes back to it, and Enter goes on from the item that was open.
+        if (Searching) { UpdateSearchMarks(center: false); Search.Focus(); Search.CaretIndex = Search.Text.Length; }
     }
 }

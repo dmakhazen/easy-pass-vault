@@ -13,9 +13,10 @@ namespace EasyPassVault.App;
 /// </summary>
 public sealed class TextPreviewView : DockPanel
 {
-    private static readonly Brush Muted = Hex("#56665B");
+    private static readonly Brush Muted = Paint.TextMuted;
     internal TextBox Body { get; } = new()
     {
+        UndoLimit = 0, // Ctrl+Z works in a read-only field too: it would show the text of the file before this one.
         IsReadOnly = true, IsReadOnlyCaretVisible = true, AcceptsReturn = true, AcceptsTab = true,
         TextWrapping = TextWrapping.NoWrap, FontFamily = new FontFamily("Consolas, Courier New"), FontSize = 13,
         VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
@@ -23,7 +24,7 @@ public sealed class TextPreviewView : DockPanel
     };
     internal TextBlock Warning { get; } = new()
     {
-        TextWrapping = TextWrapping.Wrap, FontSize = 12, Foreground = Hex("#754700"), Margin = new Thickness(0, 0, 0, 8),
+        TextWrapping = TextWrapping.Wrap, FontSize = 12, Foreground = Paint.WarnInk, Margin = new Thickness(0, 0, 0, 8),
         Visibility = Visibility.Collapsed
     };
     internal TextBox Query { get; } = new() { MinWidth = 160, Padding = new Thickness(6, 4, 6, 4), VerticalContentAlignment = VerticalAlignment.Center };
@@ -99,7 +100,6 @@ public sealed class TextPreviewView : DockPanel
         return true;
     }
 
-    private static Brush Hex(string color) => (Brush)new BrushConverter().ConvertFromString(color)!;
 }
 
 /// <summary>A text or JSON attachment in its own window, from memory only.</summary>
@@ -112,7 +112,7 @@ internal sealed class TextPreviewWindow : Window
         Title = name;
         Width = 760; Height = 560;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
-        Background = Brushes.White; FontFamily = new FontFamily("Segoe UI"); FontSize = 14;
+        Background = Paint.Surface; UiFonts.Follow(this); Themes.Follow(this); FontSize = 14;
         View.Margin = new Thickness(16);
         View.CopyText = copy;
         View.Show(result, T);

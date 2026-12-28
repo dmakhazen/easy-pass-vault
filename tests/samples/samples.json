@@ -1,0 +1,212 @@
+[
+  {
+    "Name": "other-program",
+    "Program": "KeePassLib",
+    "Hash": "7AB154412FF973E9EE084F65F38D88976E4C360DCFB124C69EACF04467EA9FA5",
+    "Note": "A vault of another program with everything KDBX can hold."
+  },
+  {
+    "Name": "0.10-empty",
+    "Program": "0.10",
+    "Hash": "883C8C86F6500CFCF6BD5544D96BDC2AAEFD5B058E36B30BA9E676D0CFBDA0E4",
+    "Note": "Just created."
+  },
+  {
+    "Name": "0.10-full",
+    "Program": "0.10",
+    "Hash": "AD3CB7E1289AB8476A563A101943C9076A407E41762CA8AE3B9B3D11F2BA1EB6",
+    "Note": "Entries, texts, folders, attachments, many saves."
+  },
+  {
+    "Name": "0.18-empty",
+    "Program": "0.18",
+    "Hash": "6754096DF9ED35D6B71E4CB9FE593C7AA82044BF0E635EC438704D66C7146B60",
+    "Note": "Just created."
+  },
+  {
+    "Name": "0.18-full",
+    "Program": "0.18",
+    "Hash": "74E8A18F4222C67179FB5A1A6B5B78AC1E291655901E62FE57CF9EF91A67637F",
+    "Note": "Entries, texts, folders, attachments, many saves."
+  },
+  {
+    "Name": "0.22-empty",
+    "Program": "0.22",
+    "Hash": "DF60DBC9701300F1D013FF9632D5E2E1D08C79F5D12FAB177536F85C0ECDBAB2",
+    "Note": "Just created."
+  },
+  {
+    "Name": "0.22-full",
+    "Program": "0.22",
+    "Hash": "441EFE0E636116FD01F27AA1493B98A7647C370DE1BB8FA38C87D0E9D9734020",
+    "Note": "Entries, texts, folders, attachments, many saves."
+  },
+  {
+    "Name": "0.23-empty",
+    "Program": "0.23",
+    "Hash": "E75FBC01E924E1121A0910B75D19194AB7A1BD253E1177C4172229CB75E6E799",
+    "Note": "Just created."
+  },
+  {
+    "Name": "0.23-full",
+    "Program": "0.23",
+    "Hash": "FFD26342B9CFCF7AF30C161DDECB04E53217B81F679824B62B6780DE273A3161",
+    "Note": "Entries, texts, folders, attachments, many saves."
+  },
+  {
+    "Name": "0.24-empty",
+    "Program": "0.24",
+    "Hash": "16841DD8C0F80403B420D2EF474FF6D97659A810D8BDDF15715D92ED0378E0AC",
+    "Note": "Just created."
+  },
+  {
+    "Name": "0.24-full",
+    "Program": "0.24",
+    "Hash": "2CC3F05013DFDFCD51D98209B0F5D1197A08EA5E3937D3CF524CF3F8A0C85BF4",
+    "Note": "Entries, texts, folders, attachments, many saves."
+  },
+  {
+    "Name": "0.27-empty",
+    "Program": "0.27",
+    "Hash": "BC48785A6183FECC82D4437FFF85228FF29093E6C641F6EE60B03BFD5154A3F1",
+    "Note": "Just created."
+  },
+  {
+    "Name": "0.27-full",
+    "Program": "0.27",
+    "Hash": "EC01C148B09C56D7328A13D7737AFB07F44E0C276E5FD311D26FB1C3E9C0D2C7",
+    "Note": "Entries, texts, folders, attachments, many saves."
+  },
+  {
+    "Name": "1.42-empty",
+    "Program": "1.42",
+    "Hash": "70290E0D1765E7307CF788D66D05A60BDD436D76B324C127787D4FB79673E8FA",
+    "Note": "Just created."
+  },
+  {
+    "Name": "1.42-full",
+    "Program": "1.42",
+    "Hash": "3EA4FC1B4B0606D5BE4A9DAF899FDF6CEE52D84C28F2AF33B76A8047D632C44E",
+    "Note": "Entries, texts, folders, attachments, many saves."
+  },
+  {
+    "Name": "1.43-empty",
+    "Program": "1.43",
+    "Hash": "21FDF9E3CC4BA606BE2D270E060413234FADAD23938DB6DFCAD480E8E57B150E",
+    "Note": "Just created."
+  },
+  {
+    "Name": "1.43-full",
+    "Program": "1.43",
+    "Hash": "FC6946FF62FE931F0999F7A83E04E334498868C318C6D96C74C500BEAE7E6119",
+    "Note": "Entries, texts, folders, attachments, many saves."
+  },
+  {
+    "Name": "1.44-empty",
+    "Program": "1.44",
+    "Hash": "818C44ED7C453A1763939D2D6016F66DF9478FE1F03E70E1879413AF41649B0D",
+    "Note": "Just created."
+  },
+  {
+    "Name": "1.44-full",
+    "Program": "1.44",
+    "Hash": "8D2D13A80D8667058BC4C8E8C2C900191A659A29C3569DA155667271FC3A0DCA",
+    "Note": "Entries, texts, folders, attachments, many saves."
+  },
+  {
+    "Name": "1.45-empty",
+    "Program": "1.45",
+    "Hash": "6B5A3F4D21B601AA5F3FFED01D61D1CA565C1645BDE86331F8055787E5B4AB8D",
+    "Note": "Just created."
+  },
+  {
+    "Name": "1.45-full",
+    "Program": "1.45",
+    "Hash": "6D803164BE3E07684C5B884004D28F79936341246572DE80A92194F27389EC28",
+    "Note": "Entries, texts, folders, attachments, many saves."
+  },
+  {
+    "Name": "1.46-empty",
+    "Program": "1.46",
+    "Hash": "FE07AB81EF1DFF3ACA344294A3C6B62137378E38F0FF4F153715E0AACF9DA116",
+    "Note": "Just created."
+  },
+  {
+    "Name": "1.46-full",
+    "Program": "1.46",
+    "Hash": "BE56F8CFBDD2C87D4DA391E3240748B5AEB687737634E7B2ED4602D07EAC2743",
+    "Note": "Entries, texts, folders, attachments, many saves."
+  },
+  {
+    "Name": "1.47-empty",
+    "Program": "1.47",
+    "Hash": "DE951F718E0ECB2A008DA177BAC4C8C2CCC82E855D88B45E253136E234551202",
+    "Note": "Just created."
+  },
+  {
+    "Name": "1.47-full",
+    "Program": "1.47",
+    "Hash": "E0EEC1E6C1219A2D6A363EAFD781AD8313499DD637548AE32E50EDAAC7DF4FDB",
+    "Note": "Entries, texts, folders, attachments, many saves."
+  },
+  {
+    "Name": "1.48-empty",
+    "Program": "1.48",
+    "Hash": "62C5FAF35185B623C84CC3007ED0F27C9DE98136FB6C79EB10E4F0B0026506EA",
+    "Note": "Just created."
+  },
+  {
+    "Name": "1.48-full",
+    "Program": "1.48",
+    "Hash": "D7F521B94851AD59D738D8773990F30B3DD87C4726F007E0557A7B31E44D1DF7",
+    "Note": "Entries, texts, folders, attachments, many saves."
+  },
+  {
+    "Name": "1.49-empty",
+    "Program": "1.49",
+    "Hash": "5235D1C90A0D37DF47539E8AD7DE6B829A1A9ADBCC0ECD5CB2AFB4BD06AD117F",
+    "Note": "Just created."
+  },
+  {
+    "Name": "1.49-full",
+    "Program": "1.49",
+    "Hash": "3C2E741E79E758C44991502DDD819BC54FEC150EE368A7808E6AE50D49D7C36B",
+    "Note": "Entries, texts, folders, attachments, many saves."
+  },
+  {
+    "Name": "1.50-empty",
+    "Program": "1.50",
+    "Hash": "54357D9CA058B3620AD6DD028EC0F56A6E5EC50B7FBA7A9DF8D4C66FE5549B57",
+    "Note": "Just created."
+  },
+  {
+    "Name": "1.50-full",
+    "Program": "1.50",
+    "Hash": "E21422BD2B01FD1EFB670581AC1CA2A0ACB0F5833E2A13E140F9C18AC2475EE8",
+    "Note": "Entries, texts, folders, attachments, many saves."
+  },
+  {
+    "Name": "1.51-empty",
+    "Program": "1.51",
+    "Hash": "88D5AFC75DC56161F2DB6DF0AAA8D20EDC6FF860CD23CB2DD4B7AA8D6F44D331",
+    "Note": "Just created."
+  },
+  {
+    "Name": "1.51-full",
+    "Program": "1.51",
+    "Hash": "589D93C864C8C3FF9948E6AA09DE5AFB522997DEE4A7A1C98DD4294897351EAD",
+    "Note": "Entries, texts, folders, attachments, many saves."
+  },
+  {
+    "Name": "1.52-empty",
+    "Program": "1.52",
+    "Hash": "B3D483387B797F2A07A59E37630DAE06E90FAF6E2E466B591A799BFEDF8434B5",
+    "Note": "Just created."
+  },
+  {
+    "Name": "1.52-full",
+    "Program": "1.52",
+    "Hash": "DB8F68F3BCA67346CAD57B3DEC32680169498CB005264F32CAF60CCBD3C88C82",
+    "Note": "Entries, texts, folders, attachments, many saves."
+  }
+]

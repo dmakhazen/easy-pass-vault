@@ -64,6 +64,30 @@ public static class VaultAttachments
     public static IReadOnlyList<VaultAttachment> Sorted(IEnumerable<VaultAttachment> attachments) =>
         attachments.OrderBy(a => a.Name, StringComparer.OrdinalIgnoreCase).ThenBy(a => a.Name, StringComparer.Ordinal).ToList();
 
+    /// <summary>One file with one name; the day when it was added does not matter.</summary>
+    public static bool Same(VaultAttachment a, VaultAttachment b) => a.Name == b.Name && a.Content.SameAs(b.Content);
+    public static bool Same(IReadOnlyCollection<VaultAttachment> a, IReadOnlyCollection<VaultAttachment> b) => a.Count == b.Count && a.Zip(b).All(pair => Same(pair.First, pair.Second));
+
+    /// <summary>
+    /// The attachments of an item whose former version comes back: all of the version, and the present ones that the history does not
+    /// keep because of their size. A present one whose name the version takes gets a number, so neither of the two is lost.
+    /// </summary>
+    /// <returns>The attachments, and the new names of the present ones that had to change them.</returns>
+    public static (IReadOnlyList<VaultAttachment> Files, IReadOnlyList<string> Renamed) WithPresent(IReadOnlyList<VaultAttachment> version, IEnumerable<VaultAttachment> present)
+    {
+        var files = version.ToList();
+        var renamed = new List<string>();
+        // The same file in both places is one file.
+        var kept = present.Where(file => !version.Any(other => Same(other, file))).ToList();
+        foreach (var file in kept)
+        {
+            string name = version.Any(other => other.Name.Equals(file.Name, StringComparison.OrdinalIgnoreCase)) ? UniqueName(files.Concat(kept).Select(other => other.Name), file.Name) : file.Name;
+            files.Add(file with { Name = name });
+            if (name != file.Name) renamed.Add(name);
+        }
+        return (Sorted(files), renamed);
+    }
+
     /// <summary>Total bytes of the attachments of an item.</summary>
     public static long TotalSize(IEnumerable<VaultAttachment> attachments) => attachments.Sum(attachment => attachment.Size);
 

@@ -1,19 +1,45 @@
-<Application x:Class="EasyPassVault.App.App" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" StartupUri="MainWindow.xaml" ThemeMode="Light">
+<Application x:Class="EasyPassVault.App.App" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:EasyPassVault.App" StartupUri="MainWindow.xaml" ThemeMode="Light">
  <Application.Resources>
-  <SolidColorBrush x:Key="Green" Color="#2F7059"/>
-  <SolidColorBrush x:Key="Secondary" Color="#56665B"/>
-  <SolidColorBrush x:Key="PendingSaveForeground" Color="#754700"/>
-  <SolidColorBrush x:Key="PendingSaveBackground" Color="#FFF1CF"/>
-  <SolidColorBrush x:Key="FolderDropBrush" Color="#CDE7D9"/>
-  <SolidColorBrush x:Key="FolderSelectedBrush" Color="#DCE8DF"/>
-  <SolidColorBrush x:Key="ActiveSearchBackground" Color="#E4F4EC"/>
-  <Style TargetType="Window"><Setter Property="FontFamily" Value="Segoe UI"/><Setter Property="FontSize" Value="14"/><Setter Property="Foreground" Value="#263832"/><Setter Property="Background" Value="#FAFBF8"/></Style>
+  <!-- The font of the interface: changed by UiFonts. -->
+  <FontFamily x:Key="UiFont">Segoe UI</FontFamily>
+  <x:Static x:Key="Green" Member="local:Paint.Accent"/>
+  <x:Static x:Key="Secondary" Member="local:Paint.TextMuted"/>
+  <x:Static x:Key="PendingSaveForeground" Member="local:Paint.WarnInk"/>
+  <x:Static x:Key="PendingSaveBackground" Member="local:Paint.WarnBack"/>
+  <x:Static x:Key="PendingSaveBorder" Member="local:Paint.WarnLine"/>
+  <!-- Good news, for example "the file is intact". -->
+  <x:Static x:Key="IntactForeground" Member="local:Paint.GoodInk"/>
+  <x:Static x:Key="IntactBackground" Member="local:Paint.GoodBack"/>
+  <x:Static x:Key="FolderDropBrush" Member="local:Paint.FolderDrop"/>
+  <x:Static x:Key="FolderSelectedBrush" Member="local:Paint.FolderSelected"/>
+  <!-- The colours of folders by the words of FolderLooks; "none" is an ordinary folder. No yellow: it marks what the search has found. -->
+  <x:Static x:Key="Folder.none" Member="local:Paint.FolderNone"/>
+  <x:Static x:Key="Folder.green" Member="local:Paint.FolderGreen"/>
+  <x:Static x:Key="Folder.blue" Member="local:Paint.FolderBlue"/>
+  <x:Static x:Key="Folder.violet" Member="local:Paint.FolderViolet"/>
+  <x:Static x:Key="Folder.pink" Member="local:Paint.FolderPink"/>
+  <x:Static x:Key="Folder.red" Member="local:Paint.FolderRed"/>
+  <x:Static x:Key="Folder.orange" Member="local:Paint.FolderOrange"/>
+  <x:Static x:Key="Folder.gray" Member="local:Paint.FolderGray"/>
+  <!-- The same on the yellow row of the folder that a search has found. -->
+  <x:Static x:Key="FolderFound.none" Member="local:Paint.FolderFoundNone"/>
+  <x:Static x:Key="FolderFound.green" Member="local:Paint.FolderFoundGreen"/>
+  <x:Static x:Key="FolderFound.blue" Member="local:Paint.FolderFoundBlue"/>
+  <x:Static x:Key="FolderFound.violet" Member="local:Paint.FolderFoundViolet"/>
+  <x:Static x:Key="FolderFound.pink" Member="local:Paint.FolderFoundPink"/>
+  <x:Static x:Key="FolderFound.red" Member="local:Paint.FolderFoundRed"/>
+  <x:Static x:Key="FolderFound.orange" Member="local:Paint.FolderFoundOrange"/>
+  <x:Static x:Key="FolderFound.gray" Member="local:Paint.FolderFoundGray"/>
+  <!-- Behind a question over the window. -->
+  <x:Static x:Key="DialogShade" Member="local:Paint.ShadeDialog"/>
+  <x:Static x:Key="ActiveSearchBackground" Member="local:Paint.GoodBack"/>
+  <Style TargetType="Window"><Setter Property="FontFamily" Value="{DynamicResource UiFont}"/><Setter Property="FontSize" Value="14"/><Setter Property="Foreground" Value="{x:Static local:Paint.Text}"/><Setter Property="Background" Value="{x:Static local:Paint.WindowBack}"/></Style>
   <Style TargetType="Button">
    <Setter Property="Padding" Value="12,7"/>
    <Setter Property="Margin" Value="3"/>
-   <Setter Property="Background" Value="#F1F5F2"/>
-   <Setter Property="Foreground" Value="#263832"/>
-   <Setter Property="BorderBrush" Value="#D8E3DC"/>
+   <Setter Property="Background" Value="{x:Static local:Paint.Control}"/>
+   <Setter Property="Foreground" Value="{x:Static local:Paint.Text}"/>
+   <Setter Property="BorderBrush" Value="{x:Static local:Paint.ControlLine}"/>
    <Setter Property="BorderThickness" Value="1"/>
    <Setter Property="HorizontalContentAlignment" Value="Center"/>
    <Setter Property="VerticalContentAlignment" Value="Center"/>
@@ -23,31 +49,63 @@
      <ControlTemplate TargetType="Button">
       <Border x:Name="Surface" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
               BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="7" Padding="{TemplateBinding Padding}">
-       <ContentPresenter RecognizesAccessKey="True" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                         VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+       <local:FitText HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"><ContentPresenter RecognizesAccessKey="True"/></local:FitText>
       </Border>
       <ControlTemplate.Triggers>
-       <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Surface" Property="BorderBrush" Value="#718A7E"/></Trigger>
-       <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Surface" Property="BorderBrush" Value="#1D5944"/></Trigger>
+       <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Surface" Property="BorderBrush" Value="{x:Static local:Paint.ControlLineHover}"/></Trigger>
+       <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Surface" Property="BorderBrush" Value="{x:Static local:Paint.Focus}"/></Trigger>
        <Trigger Property="IsPressed" Value="True"><Setter TargetName="Surface" Property="Opacity" Value="0.8"/></Trigger>
-       <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Surface" Property="Opacity" Value="0.48"/></Trigger>
+       <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Surface" Property="Opacity" Value="{Binding OffButton, Source={x:Static local:ThemeState.Now}}"/></Trigger>
+       <MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding IsEnabled, RelativeSource={RelativeSource Self}}" Value="False"/><Condition Binding="{Binding IsDefault, Source={x:Static local:ThemeState.Now}}" Value="False"/></MultiDataTrigger.Conditions>
+        <Setter Property="Foreground" Value="{x:Static local:Paint.DisabledInk}"/><Setter TargetName="Surface" Property="TextElement.Foreground" Value="{x:Static local:Paint.DisabledInk}"/><Setter TargetName="Surface" Property="Background" Value="{x:Static local:Paint.DisabledBack}"/><Setter TargetName="Surface" Property="BorderBrush" Value="{x:Static local:Paint.Line}"/>
+       </MultiDataTrigger>
       </ControlTemplate.Triggers>
      </ControlTemplate>
     </Setter.Value>
    </Setter>
   </Style>
-  <Style x:Key="Primary" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Setter Property="Background" Value="{StaticResource Green}"/><Setter Property="BorderBrush" Value="{StaticResource Green}"/><Setter Property="Foreground" Value="White"/></Style>
+  <Style x:Key="Primary" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Setter Property="Background" Value="{StaticResource Green}"/><Setter Property="BorderBrush" Value="{StaticResource Green}"/><Setter Property="Foreground" Value="{x:Static local:Paint.OnAccent}"/></Style>
+  <!-- "Apply" in the settings: yellow while there is something to apply, otherwise pale green like any main button that is off. -->
+  <Style x:Key="ApplyYellow" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+   <Setter Property="Background" Value="{x:Static local:Paint.Apply}"/>
+   <Setter Property="BorderBrush" Value="{x:Static local:Paint.ApplyLine}"/>
+   <Setter Property="Foreground" Value="{x:Static local:Paint.OnApply}"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="Button">
+      <Border x:Name="Surface" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="7">
+       <Grid>
+        <ContentPresenter RecognizesAccessKey="True" Margin="{TemplateBinding Padding}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+        <Border x:Name="Ring" BorderBrush="{x:Static local:Paint.OnApply}" BorderThickness="2" CornerRadius="5" Margin="1" Visibility="Collapsed"/>
+       </Grid>
+      </Border>
+      <ControlTemplate.Triggers>
+       <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Surface" Property="Background" Value="{x:Static local:Paint.ApplyHover}"/><Setter TargetName="Surface" Property="BorderBrush" Value="{x:Static local:Paint.ApplyHoverLine}"/></Trigger>
+       <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Ring" Property="Visibility" Value="Visible"/></Trigger>
+       <Trigger Property="IsPressed" Value="True"><Setter TargetName="Surface" Property="Opacity" Value="0.8"/></Trigger>
+       <Trigger Property="IsEnabled" Value="False">
+        <Setter TargetName="Surface" Property="Background" Value="{StaticResource Green}"/><Setter TargetName="Surface" Property="BorderBrush" Value="{StaticResource Green}"/>
+        <Setter Property="Foreground" Value="{x:Static local:Paint.OnAccent}"/><Setter TargetName="Surface" Property="Opacity" Value="{Binding OffButton, Source={x:Static local:ThemeState.Now}}"/>
+       </Trigger>
+       <MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding IsEnabled, RelativeSource={RelativeSource Self}}" Value="False"/><Condition Binding="{Binding IsDefault, Source={x:Static local:ThemeState.Now}}" Value="False"/></MultiDataTrigger.Conditions>
+        <Setter Property="Foreground" Value="{x:Static local:Paint.DisabledInk}"/><Setter TargetName="Surface" Property="TextElement.Foreground" Value="{x:Static local:Paint.DisabledInk}"/><Setter TargetName="Surface" Property="Background" Value="{x:Static local:Paint.DisabledBack}"/><Setter TargetName="Surface" Property="BorderBrush" Value="{x:Static local:Paint.Line}"/>
+       </MultiDataTrigger>
+      </ControlTemplate.Triggers>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
   <!-- Header buttons: the mockup's 8x12 padding, spacing comes from the left margin. -->
   <Style x:Key="Header" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Setter Property="Padding" Value="12,7"/><Setter Property="Margin" Value="8,0,0,0"/><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="MinHeight" Value="36"/></Style>
-  <Style x:Key="HeaderPrimary" TargetType="Button" BasedOn="{StaticResource Header}"><Setter Property="Background" Value="{StaticResource Green}"/><Setter Property="BorderBrush" Value="{StaticResource Green}"/><Setter Property="Foreground" Value="White"/><Setter Property="Padding" Value="14,7"/></Style>
+  <Style x:Key="HeaderPrimary" TargetType="Button" BasedOn="{StaticResource Header}"><Setter Property="Background" Value="{StaticResource Green}"/><Setter Property="BorderBrush" Value="{StaticResource Green}"/><Setter Property="Foreground" Value="{x:Static local:Paint.OnAccent}"/><Setter Property="Padding" Value="14,7"/></Style>
   <Style x:Key="HeaderIcon" TargetType="Button" BasedOn="{StaticResource Header}"><Setter Property="Padding" Value="0"/><Setter Property="Width" Value="36"/><Setter Property="Height" Value="36"/></Style>
-  <Style x:Key="Plain" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Setter Property="Background" Value="White"/><Setter Property="Margin" Value="8,0,0,0"/></Style>
-  <Style x:Key="Danger" TargetType="Button" BasedOn="{StaticResource Plain}"><Setter Property="BorderBrush" Value="#E3C9C4"/><Setter Property="Foreground" Value="#96483D"/></Style>
-  <!-- Segmented switch: buttons sit inside a #E9EFEA track, the active one is white. -->
+  <Style x:Key="Plain" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Setter Property="Background" Value="{x:Static local:Paint.ControlPlain}"/><Setter Property="Margin" Value="8,0,0,0"/></Style>
+  <Style x:Key="Danger" TargetType="Button" BasedOn="{StaticResource Plain}"><Setter Property="BorderBrush" Value="{x:Static local:Paint.BadLine}"/><Setter Property="Foreground" Value="{x:Static local:Paint.BadInk}"/></Style>
+  <!-- Segmented switch: buttons sit inside a track, the active one is white. -->
   <Style x:Key="Segment" TargetType="Button">
    <Setter Property="Padding" Value="8,5"/>
    <Setter Property="Background" Value="Transparent"/>
-   <Setter Property="Foreground" Value="#43564D"/>
+   <Setter Property="Foreground" Value="{x:Static local:Paint.TextSegment}"/>
    <Setter Property="Cursor" Value="Hand"/>
    <Setter Property="Template">
     <Setter.Value>
@@ -57,18 +115,61 @@
        <ContentPresenter RecognizesAccessKey="False" HorizontalAlignment="Center" VerticalAlignment="Center"/>
       </Border>
       <ControlTemplate.Triggers>
-       <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Surface" Property="BorderBrush" Value="#1D5944"/></Trigger>
-       <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Surface" Property="Opacity" Value="0.48"/></Trigger>
+       <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Surface" Property="BorderBrush" Value="{x:Static local:Paint.Focus}"/></Trigger>
+       <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Surface" Property="Opacity" Value="{Binding OffButton, Source={x:Static local:ThemeState.Now}}"/></Trigger>
+       <MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding IsEnabled, RelativeSource={RelativeSource Self}}" Value="False"/><Condition Binding="{Binding IsDefault, Source={x:Static local:ThemeState.Now}}" Value="False"/></MultiDataTrigger.Conditions>
+        <Setter Property="Foreground" Value="{x:Static local:Paint.DisabledInk}"/><Setter TargetName="Surface" Property="TextElement.Foreground" Value="{x:Static local:Paint.DisabledInk}"/>
+       </MultiDataTrigger>
       </ControlTemplate.Triggers>
      </ControlTemplate>
     </Setter.Value>
    </Setter>
   </Style>
-  <Style x:Key="SegmentActive" TargetType="Button" BasedOn="{StaticResource Segment}"><Setter Property="Background" Value="White"/><Setter Property="Foreground" Value="#263832"/><Setter Property="FontWeight" Value="SemiBold"/></Style>
+  <Style x:Key="SegmentActive" TargetType="Button" BasedOn="{StaticResource Segment}"><Setter Property="Background" Value="{x:Static local:Paint.Raised}"/><Setter Property="Foreground" Value="{x:Static local:Paint.Text}"/><Setter Property="FontWeight" Value="SemiBold"/></Style>
+  <!-- The name of a key in a hint. -->
+  <Style x:Key="KeyCap" TargetType="Border"><Setter Property="Background" Value="{x:Static local:Paint.ChipBack}"/><Setter Property="BorderBrush" Value="{x:Static local:Paint.ChipLine}"/><Setter Property="BorderThickness" Value="1"/><Setter Property="CornerRadius" Value="4"/><Setter Property="Padding" Value="5,0,5,1"/><Setter Property="VerticalAlignment" Value="Center"/></Style>
+  <!-- "Settings": a switch and the parts of a segmented choice. Toggle buttons, so a screen reader tells what is chosen. -->
+  <Style x:Key="Switch" TargetType="ToggleButton">
+   <Setter Property="Width" Value="38"/><Setter Property="Height" Value="23"/><Setter Property="Cursor" Value="Hand"/><Setter Property="VerticalAlignment" Value="Center"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="ToggleButton">
+      <Border x:Name="Ring" BorderBrush="Transparent" BorderThickness="1" CornerRadius="12" Padding="1" Background="Transparent">
+       <Border x:Name="Track" Background="{x:Static local:Paint.SwitchOff}" CornerRadius="10"><Ellipse x:Name="Knob" Width="13" Height="13" Fill="{x:Static local:Paint.Knob}" Margin="3,0" HorizontalAlignment="Left" VerticalAlignment="Center"/></Border>
+      </Border>
+      <ControlTemplate.Triggers>
+       <Trigger Property="IsChecked" Value="True"><Setter TargetName="Track" Property="Background" Value="{StaticResource Green}"/><Setter TargetName="Knob" Property="HorizontalAlignment" Value="Right"/></Trigger>
+       <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Ring" Property="BorderBrush" Value="{x:Static local:Paint.QuietRing}"/></Trigger>
+       <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Ring" Property="BorderBrush" Value="{x:Static local:Paint.Focus}"/></Trigger>
+       <MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding IsEnabled, RelativeSource={RelativeSource Self}}" Value="False"/><Condition Binding="{Binding IsDefault, Source={x:Static local:ThemeState.Now}}" Value="False"/></MultiDataTrigger.Conditions><Setter TargetName="Track" Property="Background" Value="{x:Static local:Paint.DisabledBack}"/><Setter TargetName="Ring" Property="BorderBrush" Value="{x:Static local:Paint.FieldLine}"/><Setter TargetName="Knob" Property="Fill" Value="{x:Static local:Paint.FieldLine}"/></MultiDataTrigger>
+      </ControlTemplate.Triggers>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
+  <Style x:Key="Choice" TargetType="ToggleButton">
+   <Setter Property="Padding" Value="9,4"/><Setter Property="Background" Value="Transparent"/><Setter Property="Foreground" Value="{x:Static local:Paint.TextSegment}"/><Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="ToggleButton">
+      <Border x:Name="Surface" Background="{TemplateBinding Background}" BorderBrush="Transparent" BorderThickness="1" CornerRadius="6" Padding="{TemplateBinding Padding}">
+       <ContentPresenter RecognizesAccessKey="False" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+      </Border>
+      <ControlTemplate.Triggers>
+       <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Surface" Property="BorderBrush" Value="{x:Static local:Paint.ChipLine}"/></Trigger>
+       <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Surface" Property="BorderBrush" Value="{x:Static local:Paint.Focus}"/></Trigger>
+       <MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding IsEnabled, RelativeSource={RelativeSource Self}}" Value="False"/><Condition Binding="{Binding IsDefault, Source={x:Static local:ThemeState.Now}}" Value="False"/></MultiDataTrigger.Conditions><Setter TargetName="Surface" Property="Background" Value="Transparent"/><Setter TargetName="Surface" Property="TextElement.Foreground" Value="{x:Static local:Paint.DisabledInk}"/></MultiDataTrigger>
+       <MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding IsEnabled, RelativeSource={RelativeSource Self}}" Value="False"/><Condition Binding="{Binding IsDefault, Source={x:Static local:ThemeState.Now}}" Value="False"/><Condition Binding="{Binding IsChecked, RelativeSource={RelativeSource Self}}" Value="True"/></MultiDataTrigger.Conditions><Setter TargetName="Surface" Property="Background" Value="{x:Static local:Paint.DisabledBack}"/><Setter TargetName="Surface" Property="BorderBrush" Value="{x:Static local:Paint.FieldLine}"/></MultiDataTrigger>
+      </ControlTemplate.Triggers>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+   <Style.Triggers><Trigger Property="IsChecked" Value="True"><Setter Property="Background" Value="{x:Static local:Paint.Raised}"/><Setter Property="Foreground" Value="{x:Static local:Paint.Text}"/><Setter Property="FontWeight" Value="SemiBold"/></Trigger></Style.Triggers>
+  </Style>
   <!-- A folder row that is a button ("All folders"): same look as the rows of the tree. Tag="Selected" marks it. -->
   <Style x:Key="FolderRow" TargetType="Button">
    <Setter Property="Padding" Value="8,7"/>
-   <Setter Property="Foreground" Value="#263832"/>
+   <Setter Property="Foreground" Value="{x:Static local:Paint.Text}"/>
    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
    <Setter Property="Cursor" Value="Hand"/>
    <Setter Property="Template">
@@ -78,9 +179,9 @@
        <ContentPresenter RecognizesAccessKey="False"/>
       </Border>
       <ControlTemplate.Triggers>
-       <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Surface" Property="Background" Value="#E9EFEA"/></Trigger>
+       <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Surface" Property="Background" Value="{x:Static local:Paint.FolderHover}"/></Trigger>
        <Trigger Property="Tag" Value="Selected"><Setter TargetName="Surface" Property="Background" Value="{StaticResource FolderSelectedBrush}"/></Trigger>
-       <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Surface" Property="BorderBrush" Value="#1D5944"/></Trigger>
+       <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Surface" Property="BorderBrush" Value="{x:Static local:Paint.Focus}"/></Trigger>
       </ControlTemplate.Triggers>
      </ControlTemplate>
     </Setter.Value>
@@ -88,48 +189,108 @@
   </Style>
   <!-- 16x16 stroke icons of the copy buttons. -->
   <Geometry x:Key="CopyIcon">M6.5,5 H11.5 A1.5,1.5 0 0 1 13,6.5 V11.5 A1.5,1.5 0 0 1 11.5,13 H6.5 A1.5,1.5 0 0 1 5,11.5 V6.5 A1.5,1.5 0 0 1 6.5,5 Z M3,11 V4 A1,1 0 0 1 4,3 H11</Geometry>
-  <Geometry x:Key="UserIcon">M5.5,5.5 A2.5,2.5 0 1 1 10.5,5.5 A2.5,2.5 0 1 1 5.5,5.5 Z M3,13.5 C3.6,11.1 5.6,10 8,10 C10.4,10 12.4,11.1 13,13.5</Geometry>
+  <!-- "gear-six" of Phosphor Icons 2.1.1, MIT License, Copyright (c) 2023 Phosphor Icons: see THIRD_PARTY_NOTICES.md. -->
+  <Geometry x:Key="GearIcon">F1 M128,80a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Zm109.94-52.79a8,8,0,0,0-3.89-5.4l-29.83-17-.12-33.62a8,8,0,0,0-2.83-6.08,111.91,111.91,0,0,0-36.72-20.67,8,8,0,0,0-6.46.59L128,41.85,97.88,25a8,8,0,0,0-6.47-.6A112.1,112.1,0,0,0,54.73,45.15a8,8,0,0,0-2.83,6.07l-.15,33.65-29.83,17a8,8,0,0,0-3.89,5.4,106.47,106.47,0,0,0,0,41.56,8,8,0,0,0,3.89,5.4l29.83,17,.12,33.62a8,8,0,0,0,2.83,6.08,111.91,111.91,0,0,0,36.72,20.67,8,8,0,0,0,6.46-.59L128,214.15,158.12,231a7.91,7.91,0,0,0,3.9,1,8.09,8.09,0,0,0,2.57-.42,112.1,112.1,0,0,0,36.68-20.73,8,8,0,0,0,2.83-6.07l.15-33.65,29.83-17a8,8,0,0,0,3.89-5.4A106.47,106.47,0,0,0,237.94,107.21Zm-15,34.91-28.57,16.25a8,8,0,0,0-3,3c-.58,1-1.19,2.06-1.81,3.06a7.94,7.94,0,0,0-1.22,4.21l-.15,32.25a95.89,95.89,0,0,1-25.37,14.3L134,199.13a8,8,0,0,0-3.91-1h-.19c-1.21,0-2.43,0-3.64,0a8.08,8.08,0,0,0-4.1,1l-28.84,16.1A96,96,0,0,1,67.88,201l-.11-32.2a8,8,0,0,0-1.22-4.22c-.62-1-1.23-2-1.8-3.06a8.09,8.09,0,0,0-3-3.06l-28.6-16.29a90.49,90.49,0,0,1,0-28.26L61.67,97.63a8,8,0,0,0,3-3c.58-1,1.19-2.06,1.81-3.06a7.94,7.94,0,0,0,1.22-4.21l.15-32.25a95.89,95.89,0,0,1,25.37-14.3L122,56.87a8,8,0,0,0,4.1,1c1.21,0,2.43,0,3.64,0a8.08,8.08,0,0,0,4.1-1l28.84-16.1A96,96,0,0,1,188.12,55l.11,32.2a8,8,0,0,0,1.22,4.22c.62,1,1.23,2,1.8,3.06a8.09,8.09,0,0,0,3,3.06l28.6,16.29A90.49,90.49,0,0,1,222.9,142.12Z</Geometry>
+  <!-- The download of an update. -->
+  <Style x:Key="UpdateBar" TargetType="ProgressBar">
+   <Setter Property="Height" Value="8"/><Setter Property="Margin" Value="0,14,0,0"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="ProgressBar">
+      <Grid><Border x:Name="PART_Track" Background="{x:Static local:Paint.ProgressTrack}" CornerRadius="4"/><Border x:Name="PART_Indicator" Background="{StaticResource Green}" CornerRadius="4" HorizontalAlignment="Left"/></Grid>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
   <Geometry x:Key="SearchIcon">M2.5,7 A4.5,4.5 0 1 1 11.5,7 A4.5,4.5 0 1 1 2.5,7 Z M10.5,10.5 L14,14</Geometry>
   <!-- Generator: a die with a sparkle, read as "make a random one". -->
   <Geometry x:Key="DiceIcon">M3.5,5 H10.5 A1.5,1.5 0 0 1 12,6.5 V12.5 A1.5,1.5 0 0 1 10.5,14 H3.5 A1.5,1.5 0 0 1 2,12.5 V6.5 A1.5,1.5 0 0 1 3.5,5 Z M4.6,8 A0.6,0.6 0 1 1 5.8,8 A0.6,0.6 0 1 1 4.6,8 Z M8.2,11 A0.6,0.6 0 1 1 9.4,11 A0.6,0.6 0 1 1 8.2,11 Z M13,1 V4.5 M11.25,2.75 H14.75</Geometry>
+  <!-- 256x256 filled icons of the start screen: Phosphor Icons 2.1.1, MIT (THIRD_PARTY_NOTICES.md). -->
+  <Geometry x:Key="GlobeIcon">F1 M128,24h0A104,104,0,1,0,232,128,104.12,104.12,0,0,0,128,24Zm88,104a87.61,87.61,0,0,1-3.33,24H174.16a157.44,157.44,0,0,0,0-48h38.51A87.61,87.61,0,0,1,216,128ZM102,168H154a115.11,115.11,0,0,1-26,45A115.27,115.27,0,0,1,102,168Zm-3.9-16a140.84,140.84,0,0,1,0-48h59.88a140.84,140.84,0,0,1,0,48ZM40,128a87.61,87.61,0,0,1,3.33-24H81.84a157.44,157.44,0,0,0,0,48H43.33A87.61,87.61,0,0,1,40,128ZM154,88H102a115.11,115.11,0,0,1,26-45A115.27,115.27,0,0,1,154,88Zm52.33,0H170.71a135.28,135.28,0,0,0-22.3-45.6A88.29,88.29,0,0,1,206.37,88ZM107.59,42.4A135.28,135.28,0,0,0,85.29,88H49.63A88.29,88.29,0,0,1,107.59,42.4ZM49.63,168H85.29a135.28,135.28,0,0,0,22.3,45.6A88.29,88.29,0,0,1,49.63,168Zm98.78,45.6a135.28,135.28,0,0,0,22.3-45.6h35.66A88.29,88.29,0,0,1,148.41,213.6Z</Geometry>
+  <!-- The mark of GitHub, their trademark: the unchanged outline of GitHub_Invertocat_White.svg from brand.github.com, 98x96. Only at links to the source code. -->
+  <Geometry x:Key="GitHubIcon">F1 M41.4395 69.3848C28.8066 67.8535 19.9062 58.7617 19.9062 46.9902C19.9062 42.2051 21.6289 37.0371 24.5 33.5918C23.2559 30.4336 23.4473 23.7344 24.8828 20.959C28.7109 20.4805 33.8789 22.4902 36.9414 25.2656C40.5781 24.1172 44.4062 23.543 49.0957 23.543C53.7852 23.543 57.6133 24.1172 61.0586 25.1699C64.0254 22.4902 69.2891 20.4805 73.1172 20.959C74.457 23.543 74.6484 30.2422 73.4043 33.4961C76.4668 37.1328 78.0937 42.0137 78.0937 46.9902C78.0937 58.7617 69.1934 67.6621 56.3691 69.2891C59.623 71.3945 61.8242 75.9883 61.8242 81.252L61.8242 91.2051C61.8242 94.0762 64.2168 95.7031 67.0879 94.5547C84.4102 87.9512 98 70.6289 98 49.1914C98 22.1074 75.9883 6.69539e-07 48.9043 4.309e-07C21.8203 1.92261e-07 -1.9479e-07 22.1074 -4.3343e-07 49.1914C-6.20631e-07 70.4375 13.4941 88.0469 31.6777 94.6504C34.2617 95.6074 36.75 93.8848 36.75 91.3008L36.75 83.6445C35.4102 84.2188 33.6875 84.6016 32.1562 84.6016C25.8398 84.6016 22.1074 81.1563 19.4277 74.7441C18.375 72.1602 17.2266 70.6289 15.0254 70.3418C13.877 70.2461 13.4941 69.7676 13.4941 69.1934C13.4941 68.0449 15.4082 67.1836 17.3223 67.1836C20.0977 67.1836 22.4902 68.9063 24.9785 72.4473C26.8926 75.2227 28.9023 76.4668 31.2949 76.4668C33.6875 76.4668 35.2187 75.6055 37.4199 73.4043C39.0469 71.7773 40.291 70.3418 41.4395 69.3848Z</Geometry>
   <Geometry x:Key="ClipIcon">M13,7.5 L7.8,12.7 A3,3 0 0 1 3.5,8.5 L9.1,2.9 A2,2 0 0 1 12,5.7 L6.5,11.2 A1,1 0 0 1 5.1,9.8 L10,4.9</Geometry>
-  <Geometry x:Key="KeyIcon">M3,10.5 A2.5,2.5 0 1 1 8,10.5 A2.5,2.5 0 1 1 3,10.5 Z M7.5,8.5 L13,3 M11,5 L12.5,6.5</Geometry>
+  <!-- "Authenticator (OTP)": a lock with a code. Drawn with round line ends, so the short strokes become dots. -->
+  <Geometry x:Key="OtpIcon">M4.4,6.8 H11.6 A1.6,1.6 0 0 1 13.2,8.4 V12.6 A1.6,1.6 0 0 1 11.6,14.2 H4.4 A1.6,1.6 0 0 1 2.8,12.6 V8.4 A1.6,1.6 0 0 1 4.4,6.8 Z M5.2,6.8 V4.9 A2.8,2.8 0 0 1 10.8,4.9 V6.8 M5.6,10.5 H5.65 M8,10.5 H8.05 M10.4,10.5 H10.45</Geometry>
+  <Style x:Key="OtpIconPath" TargetType="Path"><Setter Property="Data" Value="{StaticResource OtpIcon}"/><Setter Property="Width" Value="16"/><Setter Property="Height" Value="16"/><Setter Property="Stroke" Value="{x:Static local:Paint.AccentMark}"/><Setter Property="StrokeThickness" Value="1.5"/><Setter Property="StrokeStartLineCap" Value="Round"/><Setter Property="StrokeEndLineCap" Value="Round"/><Setter Property="StrokeLineJoin" Value="Round"/></Style>
   <!-- Buttons to the right of an editor field. -->
   <Style x:Key="FieldAction" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Setter Property="Margin" Value="6,0,0,0"/><Setter Property="Padding" Value="12,7"/></Style>
-  <Style x:Key="FieldActionPrimary" TargetType="Button" BasedOn="{StaticResource FieldAction}"><Setter Property="Background" Value="{StaticResource Green}"/><Setter Property="BorderBrush" Value="{StaticResource Green}"/><Setter Property="Foreground" Value="White"/><Setter Property="FontWeight" Value="SemiBold"/></Style>
-  <!-- 30x30 icon buttons in a list row: copy login, copy password. -->
-  <Style x:Key="RowIcon" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Setter Property="Width" Value="30"/><Setter Property="Height" Value="30"/><Setter Property="Padding" Value="0"/><Setter Property="Margin" Value="10,0,0,0"/><Setter Property="Background" Value="White"/><Setter Property="BorderBrush" Value="#B9CBBF"/><Setter Property="Foreground" Value="#2F5D4B"/><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="Focusable" Value="False"/></Style>
-  <Style x:Key="RowIconPrimary" TargetType="Button" BasedOn="{StaticResource RowIcon}"><Setter Property="Background" Value="{StaticResource Green}"/><Setter Property="BorderBrush" Value="{StaticResource Green}"/><Setter Property="Foreground" Value="White"/></Style>
+  <Style x:Key="FieldActionPrimary" TargetType="Button" BasedOn="{StaticResource FieldAction}"><Setter Property="Background" Value="{StaticResource Green}"/><Setter Property="BorderBrush" Value="{StaticResource Green}"/><Setter Property="Foreground" Value="{x:Static local:Paint.OnAccent}"/><Setter Property="FontWeight" Value="SemiBold"/></Style>
   <!-- Small white buttons: sort order, folder actions. -->
-  <Style x:Key="Mini" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Setter Property="Padding" Value="7,2"/><Setter Property="Margin" Value="0"/><Setter Property="FontSize" Value="12"/><Setter Property="Background" Value="White"/><Setter Property="Foreground" Value="#263832"/><Setter Property="VerticalAlignment" Value="Center"/></Style>
-  <!-- "+ New folder": a quiet button with a dashed outline. -->
-  <Style x:Key="Dashed" TargetType="Button">
-   <Setter Property="Padding" Value="8"/>
-   <Setter Property="Foreground" Value="#2F5D4B"/>
-   <Setter Property="Cursor" Value="Hand"/>
+  <Style x:Key="Mini" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Setter Property="Padding" Value="7,2"/><Setter Property="Margin" Value="0"/><Setter Property="FontSize" Value="12"/><Setter Property="Background" Value="{x:Static local:Paint.ControlPlain}"/><Setter Property="Foreground" Value="{x:Static local:Paint.Text}"/><Setter Property="VerticalAlignment" Value="Center"/></Style>
+  <!-- The version of the vault after its name: "v.12", or "v.12 → v.14" in yellow with unsaved edits. -->
+  <Style x:Key="VersionLabel" TargetType="Button">
+   <Setter Property="Foreground" Value="{StaticResource Secondary}"/><Setter Property="Background" Value="Transparent"/><Setter Property="BorderBrush" Value="{x:Static local:Paint.LabelLine}"/>
+   <Setter Property="FontSize" Value="11"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Cursor" Value="Hand"/>
    <Setter Property="Template">
     <Setter.Value>
      <ControlTemplate TargetType="Button">
-      <Grid x:Name="Surface" Background="Transparent">
-       <Rectangle x:Name="Outline" Stroke="#A9B9AF" StrokeThickness="1" StrokeDashArray="4 3" RadiusX="7" RadiusY="7" SnapsToDevicePixels="True"/>
-       <ContentPresenter RecognizesAccessKey="False" Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-      </Grid>
+      <Border x:Name="Surface" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="9" Padding="7,0,7,1">
+       <ContentPresenter RecognizesAccessKey="False"/>
+      </Border>
       <ControlTemplate.Triggers>
-       <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Outline" Property="Stroke" Value="#718A7E"/></Trigger>
-       <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Outline" Property="Stroke" Value="#1D5944"/></Trigger>
-       <Trigger Property="IsPressed" Value="True"><Setter TargetName="Surface" Property="Opacity" Value="0.8"/></Trigger>
-       <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Surface" Property="Opacity" Value="0.48"/></Trigger>
+       <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Surface" Property="BorderBrush" Value="{x:Static local:Paint.ControlLineHover}"/></Trigger>
+       <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Surface" Property="BorderBrush" Value="{x:Static local:Paint.Focus}"/></Trigger>
       </ControlTemplate.Triggers>
      </ControlTemplate>
     </Setter.Value>
    </Setter>
   </Style>
-  <Style x:Key="FieldLabel" TargetType="TextBlock"><Setter Property="FontSize" Value="12"/><Setter Property="Foreground" Value="#54655C"/><Setter Property="Margin" Value="0,0,0,4"/></Style>
+  <!-- Text that is a button: underlined under the mouse, no frame. -->
+  <Style x:Key="TextButton" TargetType="Button">
+   <Setter Property="Foreground" Value="{x:Static local:Paint.Text}"/><Setter Property="Cursor" Value="Hand"/><Setter Property="HorizontalContentAlignment" Value="Left"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="Button">
+      <Border x:Name="Surface" Background="Transparent" BorderBrush="Transparent" BorderThickness="0,0,0,1">
+       <ContentPresenter RecognizesAccessKey="False" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"/>
+      </Border>
+      <ControlTemplate.Triggers>
+       <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Surface" Property="BorderBrush" Value="{x:Static local:Paint.ControlLineHover}"/></Trigger>
+       <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Surface" Property="BorderBrush" Value="{x:Static local:Paint.Focus}"/></Trigger>
+      </ControlTemplate.Triggers>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
+  <!-- A day of the calendar in the date window. -->
+  <x:Static x:Key="DayInk" Member="local:Paint.Text"/>
+  <x:Static x:Key="DayQuiet" Member="local:Paint.TextHint"/>
+  <Style x:Key="CalendarDay" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Setter Property="Padding" Value="0"/><Setter Property="Margin" Value="0"/><Setter Property="Height" Value="26"/><Setter Property="FontSize" Value="13"/></Style>
+  <!-- "+ New folder": a quiet button with a dashed outline. -->
+  <Style x:Key="Dashed" TargetType="Button">
+   <Setter Property="Padding" Value="8"/>
+   <Setter Property="Foreground" Value="{x:Static local:Paint.DashedInk}"/>
+   <Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="Button">
+      <Grid x:Name="Surface" Background="Transparent">
+       <Rectangle x:Name="Outline" Stroke="{x:Static local:Paint.Dashed}" StrokeThickness="1" StrokeDashArray="4 3" RadiusX="7" RadiusY="7" SnapsToDevicePixels="True"/>
+       <ContentPresenter RecognizesAccessKey="False" Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+      </Grid>
+      <ControlTemplate.Triggers>
+       <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Outline" Property="Stroke" Value="{x:Static local:Paint.ControlLineHover}"/></Trigger>
+       <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Outline" Property="Stroke" Value="{x:Static local:Paint.Focus}"/></Trigger>
+       <Trigger Property="IsPressed" Value="True"><Setter TargetName="Surface" Property="Opacity" Value="0.8"/></Trigger>
+       <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Surface" Property="Opacity" Value="{Binding OffButton, Source={x:Static local:ThemeState.Now}}"/></Trigger>
+       <MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding IsEnabled, RelativeSource={RelativeSource Self}}" Value="False"/><Condition Binding="{Binding IsDefault, Source={x:Static local:ThemeState.Now}}" Value="False"/></MultiDataTrigger.Conditions>
+        <Setter Property="Foreground" Value="{x:Static local:Paint.DisabledInk}"/><Setter TargetName="Surface" Property="TextElement.Foreground" Value="{x:Static local:Paint.DisabledInk}"/>
+       </MultiDataTrigger>
+      </ControlTemplate.Triggers>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
+  <!-- Words marked by a search. In the default theme they keep the colour of the text around them. -->
+  <Style x:Key="MarkedWords" TargetType="Run"><Style.Triggers><DataTrigger Binding="{Binding IsDefault, Source={x:Static local:ThemeState.Now}}" Value="False"><Setter Property="Foreground" Value="{x:Static local:Paint.OnHit}"/></DataTrigger></Style.Triggers></Style>
+  <Style x:Key="FieldLabel" TargetType="TextBlock"><Setter Property="FontSize" Value="12"/><Setter Property="Foreground" Value="{x:Static local:Paint.TextLabel}"/><Setter Property="Margin" Value="0,0,0,4"/></Style>
   <Style TargetType="TextBox">
    <Setter Property="Padding" Value="8,8"/>
-   <Setter Property="Background" Value="#FAFBF8"/>
-   <Setter Property="Foreground" Value="#263832"/>
-   <Setter Property="BorderBrush" Value="#D6DFD5"/>
+   <Setter Property="CaretBrush" Value="{x:Static local:Paint.Text}"/><Setter Property="SelectionBrush" Value="{Binding Selection, Source={x:Static local:ThemeState.Now}}"/><Setter Property="SelectionOpacity" Value="{Binding SelectionOpacity, Source={x:Static local:ThemeState.Now}}"/>
+   <Setter Property="Background" Value="{x:Static local:Paint.Field}"/>
+   <Setter Property="Foreground" Value="{x:Static local:Paint.Text}"/>
+   <Setter Property="BorderBrush" Value="{x:Static local:Paint.FieldLine}"/>
    <Setter Property="BorderThickness" Value="1"/>
    <Setter Property="VerticalContentAlignment" Value="Center"/>
    <Setter Property="Template">
@@ -141,7 +302,10 @@
       </Border>
       <ControlTemplate.Triggers>
        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Surface" Property="BorderBrush" Value="{StaticResource Green}"/></Trigger>
-       <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Surface" Property="Opacity" Value="0.6"/></Trigger>
+       <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Surface" Property="Opacity" Value="{Binding OffField, Source={x:Static local:ThemeState.Now}}"/></Trigger>
+       <MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding IsEnabled, RelativeSource={RelativeSource Self}}" Value="False"/><Condition Binding="{Binding IsDefault, Source={x:Static local:ThemeState.Now}}" Value="False"/></MultiDataTrigger.Conditions>
+        <Setter Property="Foreground" Value="{x:Static local:Paint.DisabledInk}"/><Setter TargetName="Surface" Property="TextElement.Foreground" Value="{x:Static local:Paint.DisabledInk}"/><Setter TargetName="Surface" Property="Background" Value="{x:Static local:Paint.DisabledBack}"/><Setter TargetName="Surface" Property="BorderBrush" Value="{x:Static local:Paint.Line}"/>
+       </MultiDataTrigger>
       </ControlTemplate.Triggers>
      </ControlTemplate>
     </Setter.Value>
@@ -149,9 +313,10 @@
   </Style>
   <Style TargetType="PasswordBox">
    <Setter Property="Padding" Value="8,8"/>
-   <Setter Property="Background" Value="#FAFBF8"/>
-   <Setter Property="Foreground" Value="#263832"/>
-   <Setter Property="BorderBrush" Value="#D6DFD5"/>
+   <Setter Property="CaretBrush" Value="{x:Static local:Paint.Text}"/><Setter Property="SelectionBrush" Value="{Binding Selection, Source={x:Static local:ThemeState.Now}}"/><Setter Property="SelectionOpacity" Value="{Binding SelectionOpacity, Source={x:Static local:ThemeState.Now}}"/>
+   <Setter Property="Background" Value="{x:Static local:Paint.Field}"/>
+   <Setter Property="Foreground" Value="{x:Static local:Paint.Text}"/>
+   <Setter Property="BorderBrush" Value="{x:Static local:Paint.FieldLine}"/>
    <Setter Property="BorderThickness" Value="1"/>
    <Setter Property="Template">
     <Setter.Value>
@@ -162,13 +327,16 @@
       </Border>
       <ControlTemplate.Triggers>
        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Surface" Property="BorderBrush" Value="{StaticResource Green}"/></Trigger>
-       <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Surface" Property="Opacity" Value="0.6"/></Trigger>
+       <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Surface" Property="Opacity" Value="{Binding OffField, Source={x:Static local:ThemeState.Now}}"/></Trigger>
+       <MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding IsEnabled, RelativeSource={RelativeSource Self}}" Value="False"/><Condition Binding="{Binding IsDefault, Source={x:Static local:ThemeState.Now}}" Value="False"/></MultiDataTrigger.Conditions>
+        <Setter Property="Foreground" Value="{x:Static local:Paint.DisabledInk}"/><Setter TargetName="Surface" Property="TextElement.Foreground" Value="{x:Static local:Paint.DisabledInk}"/><Setter TargetName="Surface" Property="Background" Value="{x:Static local:Paint.DisabledBack}"/><Setter TargetName="Surface" Property="BorderBrush" Value="{x:Static local:Paint.Line}"/>
+       </MultiDataTrigger>
       </ControlTemplate.Triggers>
      </ControlTemplate>
     </Setter.Value>
    </Setter>
   </Style>
   <Style TargetType="ListBox"><Setter Property="BorderThickness" Value="0"/><Setter Property="Background" Value="Transparent"/><Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/></Style>
-  <Style TargetType="ListBoxItem"><Setter Property="Padding" Value="14,9,12,9"/><Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem"><Border x:Name="SelectionBorder" Background="Transparent" Padding="{TemplateBinding Padding}"><ContentPresenter/></Border><ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="SelectionBorder" Property="Background" Value="#ECF1E8"/></Trigger><Trigger Property="IsSelected" Value="True"><Setter TargetName="SelectionBorder" Property="Background" Value="#E1EADE"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style>
+  <Style TargetType="ListBoxItem"><Setter Property="Foreground" Value="{x:Static local:Paint.TextRow}"/><Setter Property="Padding" Value="14,9,12,9"/><Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem"><Border x:Name="SelectionBorder" Background="Transparent" Padding="{TemplateBinding Padding}"><ContentPresenter/></Border><ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="SelectionBorder" Property="Background" Value="{x:Static local:Paint.RowHover}"/></Trigger><Trigger Property="IsSelected" Value="True"><Setter TargetName="SelectionBorder" Property="Background" Value="{x:Static local:Paint.RowSelected}"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style>
  </Application.Resources>
 </Application>

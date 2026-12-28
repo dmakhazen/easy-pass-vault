@@ -9,9 +9,13 @@ internal sealed class PromptWindow : Window
     private readonly PasswordBox repeat = new();
     private readonly TextBox text = new();
     public string Value => secret ? password.Password : text.Text;
+    /// <summary>What the field had before the user typed; closing the vault by time keeps only what was typed.</summary>
+    public string Untouched { get; init; } = "";
     private readonly bool secret;
     public PromptWindow(Window owner, string title, string label, Func<string, string> T, bool isSecret, bool confirm = false, string initial = "")
     {
+        UiFonts.Follow(this);
+        Themes.Follow(this);
         Owner = owner; Title = title; secret = isSecret;
         Width = 450; SizeToContent = SizeToContent.Height; ResizeMode = ResizeMode.NoResize;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
@@ -39,5 +43,7 @@ internal sealed class PromptWindow : Window
         buttons.Children.Add(cancel); buttons.Children.Add(ok); panel.Children.Add(buttons); Content = panel;
         Loaded += (_, _) => { if (secret) password.Focus(); else { text.Focus(); text.SelectAll(); } };
     }
+    /// <summary>A password is typed here.</summary>
+    public bool HasSecret => secret && password.SecurePassword.Length + repeat.SecurePassword.Length > 0;
     public void Clear() { password.Clear(); repeat.Clear(); text.Clear(); }
 }

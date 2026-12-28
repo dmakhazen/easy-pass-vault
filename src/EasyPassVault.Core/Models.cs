@@ -3,8 +3,12 @@ using KeePassLib.Security;
 namespace EasyPassVault.Core;
 
 public enum ItemKind { Login, Text }
-public sealed record FolderInfo(string Id, string Name, string? ParentId = null, string? LeafName = null)
+/// <param name="Color">The own colour of the folder, as it is in the file; null when it has none. See <see cref="FolderLooks"/>.</param>
+public sealed record FolderInfo(string Id, string Name, string? ParentId = null, string? LeafName = null, string? Color = null, string? Icon = null)
 {
+    /// <summary>What is on the screen, always a known word: set by <see cref="FolderLooks.Resolve"/>.</summary>
+    public string ShownColor { get; init; } = FolderLooks.NoColor;
+    public string ShownIcon { get; init; } = FolderLooks.OrdinaryIcon;
     public string DisplayName => LeafName ?? Name;
 }
 
@@ -22,6 +26,23 @@ public sealed class AttachmentContent
     public static AttachmentContent FromBytes(byte[] data) => new(new ProtectedBinary(true, data));
 
     public long Length => Binary.Length;
+
+    private byte[]? hash;
+
+    /// <summary>
+    /// Whether the bytes are the same, wherever they were read from. The hash is made once, and only for two different objects of
+    /// one length: a version of the history and the present item usually share the object.
+    /// </summary>
+    public bool SameAs(AttachmentContent other) => ReferenceEquals(this, other) || ReferenceEquals(Binary, other.Binary) ||
+        Length == other.Length && Hash().AsSpan().SequenceEqual(other.Hash());
+
+    private byte[] Hash()
+    {
+        if (hash is not null) return hash;
+        byte[] data = ReadBytes();
+        try { return hash = System.Security.Cryptography.SHA256.HashData(data); }
+        finally { System.Security.Cryptography.CryptographicOperations.ZeroMemory(data); }
+    }
 
     /// <summary>A fresh plain copy of the bytes. The caller must clear it (CryptographicOperations.ZeroMemory).</summary>
     public byte[] ReadBytes() => Binary.ReadData();
@@ -46,9 +67,12 @@ public sealed record VaultItem(string Id, string FolderId, ItemKind Kind, string
     /// <summary>Attached files in their order. Part of the content: adding or removing one edits the item.</summary>
     public IReadOnlyList<VaultAttachment> Attachments { get; init; } = [];
 
+    /// <summary>The last day the entry is valid, or null. The dates of single lines are inside <see cref="Text"/>.</summary>
+    public DateOnly? Expires { get; init; }
+
     public int AttachmentCount => Attachments.Count;
     public bool HasPassword => PasswordSet || Password.Length > 0;
-    public bool HasContent => Attachments.Count > 0 ||
+    public bool HasContent => Attachments.Count > 0 || Expires is not null ||
         new[] { Title, Login, Password, Site, Text }.Any(s => !string.IsNullOrWhiteSpace(s));
     public string DisplayTitle => string.IsNullOrWhiteSpace(Title) ? Kind == ItemKind.Text ? "Новый файл" : "Новая запись" : Title;
 
@@ -59,9 +83,9 @@ public sealed record VaultItem(string Id, string FolderId, ItemKind Kind, string
     // an unchanged draft look edited.
     public bool Equals(VaultItem? other) => other is not null && Id == other.Id && FolderId == other.FolderId &&
         Kind == other.Kind && Title == other.Title && Login == other.Login && Password == other.Password &&
-        Site == other.Site && Text == other.Text && Attachments.SequenceEqual(other.Attachments);
+        Site == other.Site && Text == other.Text && Expires == other.Expires && Attachments.SequenceEqual(other.Attachments);
 
     public override int GetHashCode() => HashCode.Combine(Id, FolderId, Kind, Title, Login, Password, Site,
-        HashCode.Combine(Text, Attachments.Count));
+        HashCode.Combine(Text, Attachments.Count, Expires));
 }
-public sealed class VaultException(string message, Exception? inner = null) : Exception(message, inner);
+public class VaultException(string message, Exception? inner = null) : Exception(message, inner);

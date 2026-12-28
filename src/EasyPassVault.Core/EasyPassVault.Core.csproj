@@ -1,1 +1,8 @@
-<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFrameworks>net10.0-windows;net10.0</TargetFrameworks></PropertyGroup><ItemGroup><ProjectReference Include="../../vendor/KeePassLib/KeePassLib.csproj"/></ItemGroup></Project>
+<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFrameworks>net10.0-windows;net10.0</TargetFrameworks></PropertyGroup><ItemGroup><ProjectReference Include="../../vendor/KeePassLib/KeePassLib.csproj"/></ItemGroup>
+ <!-- Reading QR codes from pictures. Windows only: the Android viewer builds net10.0 and must not get the library. -->
+ <ItemGroup Condition="'$(TargetFramework)' == 'net10.0-windows'"><PackageReference Include="ZXing.Net" Version="[0.16.11]"/></ItemGroup>
+ <ItemGroup Condition="'$(TargetFramework)' != 'net10.0-windows'"><Compile Remove="QrCodes.cs;Cameras/**"/></ItemGroup>
+ <!-- Updates of the program. Windows only: the Android viewer has no network access and must not get this code. -->
+ <ItemGroup Condition="'$(TargetFramework)' == 'net10.0-windows'"><EmbeddedResource Include="Update/update-public-key.txt" LogicalName="EasyPassVault.Update.update-public-key.txt"/><EmbeddedResource Include="Update/release-notes.json" LogicalName="EasyPassVault.Update.release-notes.json"/></ItemGroup>
+ <ItemGroup Condition="'$(TargetFramework)' != 'net10.0-windows'"><Compile Remove="Update/**"/></ItemGroup>
+</Project>

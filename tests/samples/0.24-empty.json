@@ -1,0 +1,29 @@
+{
+  "Version": null,
+  "Folders": [
+    {
+      "Id": "E49BDEE7E02D234EA8BD749F3ED4E192",
+      "Parent": null,
+      "Name": "Корень хранилища"
+    },
+    {
+      "Id": "03E768B5F81671448C636B729B9CFC11",
+      "Parent": "E49BDEE7E02D234EA8BD749F3ED4E192",
+      "Name": "Личное"
+    },
+    {
+      "Id": "15BF722E7F1C074BA984F03968ABC3D1",
+      "Parent": "E49BDEE7E02D234EA8BD749F3ED4E192",
+      "Name": "Работа"
+    },
+    {
+      "Id": "154F7892F604BE49AE55C41AA74E850A",
+      "Parent": "E49BDEE7E02D234EA8BD749F3ED4E192",
+      "Name": "Заметки"
+    }
+  ],
+  "Items": [],
+  "Codes": [],
+  "History": [],
+  "Journal": []
+}

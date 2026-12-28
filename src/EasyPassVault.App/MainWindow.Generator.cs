@@ -26,7 +26,7 @@ public partial class MainWindow
 
     private void GeneratePasswordClick(object sender, RoutedEventArgs e)
     {
-        if (busy || draft is null || jsonView) return;
+        if (busy || draft is null || oldShown is not null || ReadingOpen || jsonView) return;
         var window = CreateGeneratorWindow();
         window.Owner = this;
         window.ShowDialog();
@@ -72,8 +72,9 @@ public partial class MainWindow
     /// </summary>
     private void InsertGeneratedPassword(string password)
     {
-        if (busy || draft is null || jsonView) return;
+        if (busy || draft is null || oldShown is not null || ReadingOpen || jsonView) return;
         bool file = draft.Kind == ItemKind.Text;
+        KeepMarkLast();
         int start = TextField.SelectionStart;
         TextField.BeginChange();
         try { TextField.SelectedText = password; }

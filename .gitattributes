@@ -1,0 +1,7 @@
+# Never change the line ends in these files. The tests compare them byte for byte.
+*.epvsample binary
+*.kdbx binary
+*.ttf binary
+*.png binary
+*.ico binary
+tests/samples/*.json -text

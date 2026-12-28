@@ -1,1 +1,22 @@
-<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>WinExe</OutputType><TargetFramework>net10.0-windows</TargetFramework><UseWPF>true</UseWPF><AssemblyName>easy-pass-vault</AssemblyName><ApplicationIcon>Assets/vault.ico</ApplicationIcon><ApplicationManifest>app.manifest</ApplicationManifest><Version>0.32.0</Version><IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion><PublishSingleFile>true</PublishSingleFile><SelfContained>true</SelfContained><RuntimeIdentifier>win-x64</RuntimeIdentifier><IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract><DebugType>embedded</DebugType></PropertyGroup><ItemGroup><ProjectReference Include="../EasyPassVault.Core/EasyPassVault.Core.csproj"/></ItemGroup><ItemGroup><Page Remove="Assets/VaultIcon.xaml"/><Resource Include="Assets/vault.ico"/><Resource Include="Assets/vault.png"/></ItemGroup></Project>
+<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>WinExe</OutputType><TargetFramework>net10.0-windows</TargetFramework><UseWPF>true</UseWPF><AssemblyName>easy-pass-vault</AssemblyName><ApplicationIcon>Assets/vault.ico</ApplicationIcon><ApplicationManifest>app.manifest</ApplicationManifest><Version>1.62.0</Version><IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion><PublishSingleFile>true</PublishSingleFile><SelfContained>true</SelfContained><RuntimeIdentifier>win-x64</RuntimeIdentifier><IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract><DebugType>embedded</DebugType></PropertyGroup><ItemGroup><ProjectReference Include="../EasyPassVault.Core/EasyPassVault.Core.csproj"/></ItemGroup><ItemGroup><Page Remove="Assets/VaultIcon.xaml"/><Resource Include="Assets/vault.ico"/><Resource Include="Assets/vault.png"/><Resource Include="Assets/Fonts/**/*.ttf;Assets/Fonts/**/*.CompositeFont"/></ItemGroup>
+ <!-- The texts of "About": the same files scripts/Publish.ps1 puts next to the EXE. -->
+ <ItemGroup>
+  <EmbeddedResource Include="../../LICENSE" LogicalName="EasyPassVault.Texts.LICENSE"/>
+  <EmbeddedResource Include="../../TRADEMARKS.md" LogicalName="EasyPassVault.Texts.TRADEMARKS.md"/>
+  <EmbeddedResource Include="../../THIRD_PARTY_NOTICES.md" LogicalName="EasyPassVault.Texts.THIRD_PARTY_NOTICES.md"/>
+  <EmbeddedResource Include="../../vendor/KeePassLib/LICENSE" LogicalName="EasyPassVault.Texts.KeePassLib-LICENSE"/>
+  <EmbeddedResource Include="../../vendor/KeePassLib/CHANGES.md" LogicalName="EasyPassVault.Texts.KeePassLib-CHANGES.md"/>
+ </ItemGroup>
+ <!-- The texts of .NET come from the very versions that are built in. -->
+ <Target Name="AddDotnetTexts" AfterTargets="ResolvePackageAssets" BeforeTargets="AssignTargetPaths">
+  <ItemGroup>
+   <_DataProtection Include="@(RuntimeCopyLocalItems)" Condition="'%(RuntimeCopyLocalItems.NuGetPackageId)' == 'Microsoft.AspNetCore.DataProtection'"/>
+   <_DotnetText Include="$(NuGetPackageRoot)/microsoft.netcore.app.runtime.win-x64/$(BundledNETCoreAppPackageVersion)/LICENSE.TXT" Name="dotnet-LICENSE.txt"/>
+   <_DotnetText Include="$(NuGetPackageRoot)/microsoft.netcore.app.runtime.win-x64/$(BundledNETCoreAppPackageVersion)/THIRD-PARTY-NOTICES.TXT" Name="dotnet-THIRD-PARTY-NOTICES.txt"/>
+   <_DotnetText Include="$(NuGetPackageRoot)/microsoft.aspnetcore.dataprotection/%(_DataProtection.NuGetPackageVersion)/THIRD-PARTY-NOTICES.TXT" Name="aspnetcore-THIRD-PARTY-NOTICES.txt"/>
+   <_DotnetText Include="$(NetCoreRoot)/LICENSE.txt" Name="dotnet-LIBRARY-LICENSE.txt"/>
+  </ItemGroup>
+  <Error Condition="!Exists('%(_DotnetText.FullPath)')" Text="A license text is missing: %(_DotnetText.FullPath)"/>
+  <ItemGroup><EmbeddedResource Include="@(_DotnetText)" LogicalName="EasyPassVault.Texts.%(_DotnetText.Name)" WithCulture="false"/></ItemGroup>
+ </Target>
+</Project>

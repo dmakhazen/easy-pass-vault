@@ -39,7 +39,8 @@ public partial class MainWindow
         if (e.OriginalSource is not DependencyObject source ||
             ItemsControl.ContainerFromElement(ItemList, source) is not ListBoxItem { Content: VaultItem item } row ||
             IsInsideButton(source, row)) return;
-        string sourceFolder = pendingItems.TryGetValue(item.Id, out var pending) ? pending.Item.FolderId : item.FolderId;
+        // From the basket an item may be dropped on any folder, the former one too.
+        string sourceFolder = IsDeleted(item.Id) ? "" : pendingItems.TryGetValue(item.Id, out var pending) ? pending.Item.FolderId : item.FolderId;
         draggedItem = (item.Id, sourceFolder);
         dragCandidate = (ItemDragFormat, item.Id);
         dragStart = e.GetPosition(this);
@@ -53,7 +54,7 @@ public partial class MainWindow
 
     private void DragSourceMouseMove(object sender, MouseEventArgs e)
     {
-        if (e.LeftButton != MouseButtonState.Pressed || busy)
+        if (e.LeftButton != MouseButtonState.Pressed || busy || LookOnly)
         {
             if (dragCandidate is not null) draggedItem = null;
             dragCandidate = null;
@@ -82,7 +83,7 @@ public partial class MainWindow
     private void FolderHeaderDragLeave(object sender, DragEventArgs e) =>
         ((Border)sender).Background = Brushes.Transparent;
 
-    private async void FolderHeaderDrop(object sender, DragEventArgs e)
+    private void FolderHeaderDrop(object sender, DragEventArgs e)
     {
         var header = (Border)sender;
         header.Background = Brushes.Transparent;
@@ -96,14 +97,7 @@ public partial class MainWindow
             MoveItemDraft(itemId, destination.Id);
             return;
         }
-        if (folder is null || session is not { } vault) return;
-        if (!await Run(T("Сохраняю и шифрую…"), () => vault.MoveFolder(folder.Id, destination.Id))) return;
-
-        draft = original = null;
-        folderId = folder.Id;
-        RefreshLists();
-        ShowDraft();
-        Status.Text = T("Папка перемещена");
+        if (folder is not null) MoveFolder(folder.Id, destination.Id);
     }
 
     private string? FindDraggedItem(DragEventArgs e, FolderInfo destination) =>
@@ -112,7 +106,8 @@ public partial class MainWindow
 
     private void MoveItemDraft(string itemId, string destinationId)
     {
-        if (busy || session is not { } vault) return;
+        if (busy || session is not { IsViewOnly: false } vault) return;
+        if (IsDeleted(itemId)) { ReturnItem(itemId, destinationId); return; }
         LoadDraft(vault, itemId);
         draft = draft! with { FolderId = destinationId };
         TrackDraft();

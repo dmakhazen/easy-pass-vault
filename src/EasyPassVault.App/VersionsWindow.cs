@@ -22,9 +22,9 @@ internal sealed class VersionsWindow : Window
         Title = T("Версии хранилища «{0}»").Replace("{0}", VaultVersions.Parse(currentPath).BaseName);
         Width = 600; SizeToContent = SizeToContent.Height; ResizeMode = ResizeMode.NoResize;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
-        Background = Brushes.White;
-        FontFamily = new FontFamily("Segoe UI"); FontSize = 14;
-        Foreground = (Brush)new BrushConverter().ConvertFromString("#263832")!;
+        Background = Paint.Surface;
+        UiFonts.Follow(this); FontSize = 14;
+        Foreground = Paint.Text;
         var green = (Brush)FindResource("Green");
         var secondary = (Brush)FindResource("Secondary");
 
@@ -71,20 +71,20 @@ internal sealed class VersionsWindow : Window
         {
             var row = new Border
             {
-                Background = file.IsCurrent ? (Brush)new BrushConverter().ConvertFromString("#E1EADE")! : (Brush)new BrushConverter().ConvertFromString("#FAFBF8")!,
-                BorderBrush = file.IsCurrent ? green : (Brush)new BrushConverter().ConvertFromString("#DCE3DC")!,
+                Background = file.IsCurrent ? Paint.RowSelected : Paint.Field,
+                BorderBrush = file.IsCurrent ? green : Paint.Line,
                 BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8), Padding = new Thickness(12, 10, 12, 10),
                 Margin = new Thickness(0, 0, 0, 8)
             };
             var grid = new Grid();
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(48) });
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(58) });
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             grid.Children.Add(new TextBlock
             {
-                Text = file.Number > 0 ? "v" + file.Number.ToString(CultureInfo.InvariantCulture) : "—",
+                Text = file.Number > 0 ? "v." + file.Number.ToString(CultureInfo.InvariantCulture) : "—",
                 FontSize = 16, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center,
-                Foreground = (Brush)new BrushConverter().ConvertFromString("#24493B")!
+                Foreground = Paint.VersionNumber
             });
             var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
             text.Children.Add(new TextBlock { Text = Path.GetFileName(file.Path), FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis, ToolTip = file.Path });
@@ -99,7 +99,7 @@ internal sealed class VersionsWindow : Window
                 action = new Border
                 {
                     Background = green, CornerRadius = new CornerRadius(10), Padding = new Thickness(8, 2, 8, 2), VerticalAlignment = VerticalAlignment.Center,
-                    Child = new TextBlock { Text = T("открыта"), FontSize = 12, FontWeight = FontWeights.SemiBold, Foreground = Brushes.White }
+                    Child = new TextBlock { Text = T("открыта"), FontSize = 12, FontWeight = FontWeights.SemiBold, Foreground = Paint.OnAccent }
                 };
             else
             {

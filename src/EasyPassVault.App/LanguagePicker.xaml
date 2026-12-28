@@ -1,0 +1,11 @@
+<!-- All interface languages at once under the entrance of the start screen (window-start-language.html, 1). -->
+<UserControl x:Class="EasyPassVault.App.LanguagePicker" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:EasyPassVault.App" Focusable="False" SizeChanged="PickerSizeChanged">
+ <UserControl.Resources><ResourceDictionary Source="StartStyles.xaml"/></UserControl.Resources>
+ <StackPanel>
+  <StackPanel Orientation="Horizontal">
+   <local:StartIcon Data="{StaticResource GlobeIcon}" Fill="{x:Static local:Paint.AccentInk}" Width="20" Height="20" VerticalAlignment="Center"/>
+   <TextBlock x:Name="Heading" Foreground="{x:Static local:Paint.AccentInk}" Margin="8,0,0,0" VerticalAlignment="Center"/>
+  </StackPanel>
+  <Grid x:Name="Buttons" Margin="0,8,0,0"/>
+ </StackPanel>
+</UserControl>

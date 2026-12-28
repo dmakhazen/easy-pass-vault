@@ -1,0 +1,151 @@
+[
+  {
+    "version": "1.62.0",
+    "changes": [
+      {
+        "ru": "История записей и файлов: прежнюю версию можно посмотреть, сравнить и вернуть",
+        "en": "History of entries and files: a former version can be viewed, compared and restored",
+        "zh": "条目和文件的历史：可以查看、比较并恢复旧版本",
+        "hi": "प्रविष्टियों और फ़ाइलों का इतिहास: पिछला संस्करण देखा, मिलाया और वापस लाया जा सकता है",
+        "es": "Historial de entradas y archivos: puedes ver, comparar y restaurar una versión anterior",
+        "ar": "سجل الإدخالات والملفات: يمكن عرض إصدار سابق ومقارنته واستعادته",
+        "fr": "Historique des entrées et des fichiers : une ancienne version peut être consultée, comparée et restaurée",
+        "bn": "এন্ট্রি ও ফাইলের ইতিহাস: আগের সংস্করণ দেখা, তুলনা করা ও ফেরানো যায়",
+        "pt": "Histórico de entradas e arquivos: é possível ver, comparar e restaurar uma versão anterior",
+        "id": "Riwayat entri dan berkas: versi lama dapat dilihat, dibandingkan, dan dipulihkan"
+      },
+      {
+        "ru": "Удалённые записи и файлы лежат в корзине, их можно вернуть",
+        "en": "Deleted entries and files stay in the trash and can be restored",
+        "zh": "删除的条目和文件会留在回收站，可以恢复",
+        "hi": "हटाई गई प्रविष्टियाँ और फ़ाइलें कूड़ेदान में रहती हैं, उन्हें वापस लाया जा सकता है",
+        "es": "Las entradas y los archivos eliminados quedan en la papelera y se pueden restaurar",
+        "ar": "تبقى الإدخالات والملفات المحذوفة في سلة المحذوفات ويمكن استعادتها",
+        "fr": "Les entrées et les fichiers supprimés restent dans la corbeille et peuvent être restaurés",
+        "bn": "মোছা এন্ট্রি ও ফাইল ট্র্যাশে থাকে, সেগুলো ফেরানো যায়",
+        "pt": "As entradas e os arquivos excluídos ficam na lixeira e podem ser restaurados",
+        "id": "Entri dan berkas yang dihapus ada di keranjang sampah dan bisa dipulihkan"
+      },
+      {
+        "ru": "Одноразовые коды (TOTP) и их импорт из Google Authenticator: камерой, с картинки, из текста или файла",
+        "en": "One-time codes (TOTP) and their import from Google Authenticator: with a camera, from a picture, a text or a file",
+        "zh": "一次性验证码（TOTP），可从 Google Authenticator 导入：用摄像头、图片、文本或文件",
+        "hi": "एक बार के कोड (TOTP) और Google Authenticator से उनका आयात: कैमरे, तस्वीर, टेक्स्ट या फ़ाइल से",
+        "es": "Códigos de un solo uso (TOTP) y su importación desde Google Authenticator: con cámara, desde una imagen, un texto o un archivo",
+        "ar": "رموز لمرة واحدة (TOTP) واستيرادها من Google Authenticator: بالكاميرا أو من صورة أو نص أو ملف",
+        "fr": "Codes à usage unique (TOTP) et leur import depuis Google Authenticator : avec la caméra, depuis une image, un texte ou un fichier",
+        "bn": "একবারের কোড (TOTP) ও Google Authenticator থেকে সেগুলোর ইমপোর্ট: ক্যামেরা, ছবি, লেখা বা ফাইল দিয়ে",
+        "pt": "Códigos de uso único (TOTP) e sua importação do Google Authenticator: pela câmera, de uma imagem, um texto ou um arquivo",
+        "id": "Kode sekali pakai (TOTP) dan impornya dari Google Authenticator: dengan kamera, dari gambar, teks, atau berkas"
+      },
+      {
+        "ru": "В новом формате рядом с хранилищем остаются предыдущие копии, ещё одну можно записывать на другой диск",
+        "en": "In the new format previous copies stay next to the vault, and one more can be written to another disk",
+        "zh": "在新格式中，先前的副本保留在密码库旁边，还可以将另一份副本写入其他磁盘",
+        "hi": "नए फ़ॉर्मेट में पिछली प्रतियाँ वॉल्ट के पास रहती हैं, एक और प्रति दूसरी डिस्क पर लिखी जा सकती है",
+        "es": "En el nuevo formato, las copias anteriores quedan junto a la bóveda y otra se puede escribir en otro disco",
+        "ar": "في التنسيق الجديد تبقى النسخ السابقة بجانب الخزنة، ويمكن كتابة نسخة أخرى على قرص آخر",
+        "fr": "Dans le nouveau format, les copies précédentes restent à côté du coffre, et une autre peut être écrite sur un autre disque",
+        "bn": "নতুন ফরম্যাটে আগের কপিগুলো ভল্টের পাশে থাকে, আরেকটি কপি অন্য ডিস্কে লেখা যায়",
+        "pt": "No novo formato, as cópias anteriores ficam ao lado do cofre, e outra pode ser gravada em outro disco",
+        "id": "Dalam format baru, salinan sebelumnya tetap ada di samping brankas, satu salinan lagi dapat ditulis ke disk lain"
+      },
+      {
+        "ru": "Срок действия у записей и у строк текста",
+        "en": "Expiry dates for entries and for lines of text",
+        "zh": "条目和文本行的有效期",
+        "hi": "प्रविष्टियों और टेक्स्ट की पंक्तियों के लिए समाप्ति तिथि",
+        "es": "Fecha de caducidad para entradas y para líneas de texto",
+        "ar": "تاريخ انتهاء للإدخالات ولأسطر النص",
+        "fr": "Date d’expiration pour les entrées et pour les lignes de texte",
+        "bn": "এন্ট্রি ও লেখার লাইনের মেয়াদ",
+        "pt": "Data de validade para entradas e para linhas de texto",
+        "id": "Tanggal kedaluwarsa untuk entri dan baris teks"
+      },
+      {
+        "ru": "Поиск в старых версиях, Enter ведёт от совпадения к совпадению",
+        "en": "Search in old versions; Enter goes from one match to the next",
+        "zh": "可在旧版本中搜索，按 Enter 跳到下一个匹配项",
+        "hi": "पुराने संस्करणों में खोज; Enter एक मिलान से अगले पर ले जाता है",
+        "es": "Búsqueda en versiones antiguas; Enter lleva de una coincidencia a la siguiente",
+        "ar": "البحث في الإصدارات القديمة، ومفتاح Enter ينقلك من تطابق إلى آخر",
+        "fr": "Recherche dans les anciennes versions ; Entrée mène d’une occurrence à la suivante",
+        "bn": "পুরোনো সংস্করণে খোঁজা; Enter এক মিল থেকে পরেরটিতে নিয়ে যায়",
+        "pt": "Busca em versões antigas; Enter leva de uma ocorrência à próxima",
+        "id": "Pencarian di versi lama; Enter berpindah dari satu kecocokan ke berikutnya"
+      },
+      {
+        "ru": "Хранилище закрывается само, если вы не пользуетесь программой: включается в настройках",
+        "en": "The vault closes by itself when you do not use the program: turn it on in the settings",
+        "zh": "不使用程序时，密码库会自动关闭：请在设置中启用",
+        "hi": "प्रोग्राम इस्तेमाल न होने पर वॉल्ट अपने आप बंद हो जाता है: इसे सेटिंग्स में चालू करें",
+        "es": "La bóveda se cierra sola si no usas el programa: actívalo en los ajustes",
+        "ar": "تُغلق الخزنة تلقائيًا عندما لا تستخدم البرنامج: فعّل ذلك في الإعدادات",
+        "fr": "Le coffre se ferme tout seul si vous n’utilisez pas le programme : activez cette option dans les paramètres",
+        "bn": "প্রোগ্রাম ব্যবহার না করলে ভল্ট নিজে থেকে বন্ধ হয়: সেটিংসে এটি চালু করুন",
+        "pt": "O cofre se fecha sozinho se você não usa o programa: ative isso nas configurações",
+        "id": "Brankas tertutup sendiri jika program tidak dipakai: aktifkan di pengaturan"
+      },
+      {
+        "ru": "Цвета и значки папок",
+        "en": "Colors and icons of folders",
+        "zh": "文件夹的颜色和图标",
+        "hi": "फ़ोल्डरों के रंग और आइकन",
+        "es": "Colores e iconos de las carpetas",
+        "ar": "ألوان المجلدات وأيقوناتها",
+        "fr": "Couleurs et icônes des dossiers",
+        "bn": "ফোল্ডারের রং ও আইকন",
+        "pt": "Cores e ícones das pastas",
+        "id": "Warna dan ikon folder"
+      },
+      {
+        "ru": "Окно «Размер хранилища»: что занимает место",
+        "en": "The “Vault size” window: what takes up space",
+        "zh": "“密码库大小”窗口：显示占用空间的内容",
+        "hi": "“वॉल्ट का आकार” विंडो: जगह किससे भरी है",
+        "es": "Ventana «Tamaño de la bóveda»: qué ocupa espacio",
+        "ar": "نافذة «حجم الخزنة»: ما الذي يشغل المساحة",
+        "fr": "Fenêtre « Taille du coffre » : ce qui prend de la place",
+        "bn": "“ভল্টের আকার” উইন্ডো: কী জায়গা নিচ্ছে",
+        "pt": "Janela “Tamanho do cofre”: o que ocupa espaço",
+        "id": "Jendela “Ukuran brankas”: apa yang memakan tempat"
+      },
+      {
+        "ru": "16 тем и 20 новых шрифтов в окне «Язык и внешний вид»",
+        "en": "16 themes and 20 new fonts in “Language and appearance”",
+        "zh": "“语言和外观”中有 16 种主题和 20 种新字体",
+        "hi": "“भाषा और रूप-रंग” में 16 थीम और 20 नए फ़ॉन्ट",
+        "es": "16 temas y 20 tipos de letra nuevos en «Idioma y apariencia»",
+        "ar": "16 سمة و20 خطًا جديدًا في «اللغة والمظهر»",
+        "fr": "16 thèmes et 20 nouvelles polices dans « Langue et apparence »",
+        "bn": "“ভাষা ও চেহারা”-য় 16টি থিম ও 20টি নতুন ফন্ট",
+        "pt": "16 temas e 20 novas fontes em “Idioma e aparência”",
+        "id": "16 tema dan 20 fon baru di “Bahasa dan tampilan”"
+      },
+      {
+        "ru": "Новый формат хранилища: перед обновлением программа сохраняет прежний файл рядом",
+        "en": "A new vault format: before the update the program keeps the former file next to it",
+        "zh": "新的密码库格式：更新前程序会在旁边保留原文件",
+        "hi": "वॉल्ट का नया फ़ॉर्मेट: अपडेट से पहले प्रोग्राम पिछली फ़ाइल को पास में रखता है",
+        "es": "Nuevo formato de la bóveda: antes de actualizar, el programa conserva al lado el archivo anterior",
+        "ar": "تنسيق جديد للخزنة: قبل التحديث يحتفظ البرنامج بالملف السابق بجانبها",
+        "fr": "Nouveau format du coffre : avant la mise à jour, le programme conserve l’ancien fichier à côté",
+        "bn": "ভল্টের নতুন ফরম্যাট: আপডেটের আগে প্রোগ্রাম আগের ফাইলটি পাশে রেখে দেয়",
+        "pt": "Novo formato do cofre: antes da atualização, o programa guarda o arquivo anterior ao lado",
+        "id": "Format brankas baru: sebelum pembaruan, program menyimpan berkas lama di sampingnya"
+      },
+      {
+        "ru": "Программа обновляется из меню: нажмите на её версию",
+        "en": "The program is updated from the menu: click its version",
+        "zh": "可从菜单更新程序：点击程序版本",
+        "hi": "प्रोग्राम मेनू से अपडेट होता है: उसके संस्करण पर क्लिक करें",
+        "es": "El programa se actualiza desde el menú: haz clic en su versión",
+        "ar": "يُحدَّث البرنامج من القائمة: انقر على إصداره",
+        "fr": "Le programme se met à jour depuis le menu : cliquez sur sa version",
+        "bn": "মেনু থেকে প্রোগ্রাম আপডেট হয়: সংস্করণে ক্লিক করুন",
+        "pt": "O programa é atualizado pelo menu: clique na versão",
+        "id": "Program diperbarui dari menu: klik versinya"
+      }
+    ]
+  }
+]

@@ -1,0 +1,6 @@
+<!-- Nunito in lines as high as those of Segoe UI, so the windows look the same with every font. Arabic, Hindi and Bengali are always those of Windows, a letter that the font does not have is taken from Segoe UI. -->
+<FontFamily xmlns="http://schemas.microsoft.com/winfx/2006/xaml/composite-font" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:System="clr-namespace:System;assembly=mscorlib" Baseline="1.081" LineSpacing="1.33">
+ <FontFamily.FamilyNames><System:String x:Key="en-US">Nunito UI</System:String></FontFamily.FamilyNames>
+ <FontFamily.FamilyTypefaces><FamilyTypeface Weight="Normal" Stretch="Normal" Style="Normal" UnderlinePosition="-0.12" UnderlineThickness="0.05" StrikethroughPosition="0.290" StrikethroughThickness="0.05" CapsHeight="0.705" XHeight="0.484"/></FontFamily.FamilyTypefaces>
+ <FontFamily.FamilyMaps><FontFamilyMap Unicode="0600-06FF, 0750-077F, 08A0-08FF, FB50-FDFF, FE70-FEFF" Target="Segoe UI" Scale="1.0"/><FontFamilyMap Unicode="0900-09FF" Target="Nirmala UI" Scale="1.0"/><FontFamilyMap Target="./#Nunito, Segoe UI" Scale="1.0"/></FontFamily.FamilyMaps>
+</FontFamily>

@@ -12,3 +12,5 @@ $env:DOTNET_BUNDLE_EXTRACT_BASE_DIR = Join-Path $projectRoot '.tools/bundle-runt
 New-Item -ItemType Directory -Path $env:TEMP -Force | Out-Null
 $dotnetExe = Join-Path $projectRoot '.tools/dotnet/dotnet.exe'
 if (!(Test-Path -LiteralPath $dotnetExe)) { $dotnetExe = (Get-Command dotnet -ErrorAction Stop).Source }
+# Tests and builds never take more than 16 logical processors: always the same 16, so several runs at once stay within them too.
+if ([Environment]::ProcessorCount -gt 16) { [Diagnostics.Process]::GetCurrentProcess().ProcessorAffinity = [IntPtr][long](0xFFFF * [Math]::Pow(2, [Environment]::ProcessorCount - 16)) }

@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+ <!-- Used only on the computer of the author: scripts/New-ReleaseKey.ps1 and scripts/Release.ps1. Not a part of the program. -->
+ <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0-windows</TargetFramework></PropertyGroup>
+ <ItemGroup><ProjectReference Include="../../src/EasyPassVault.Core/EasyPassVault.Core.csproj"/></ItemGroup>
+</Project>

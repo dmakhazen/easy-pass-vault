@@ -10,16 +10,16 @@ namespace EasyPassVault.App;
 /// <summary>A question with two named buttons ("Add" / "Cancel", "Delete" / "Cancel").</summary>
 internal sealed class ConfirmWindow : Window
 {
-    public ConfirmWindow(string title, string message, string accept, Func<string, string> T)
+    public ConfirmWindow(string title, string message, string accept, Func<string, string> T, string? refuse = null)
     {
         Title = title;
         Width = 460; SizeToContent = SizeToContent.Height; ResizeMode = ResizeMode.NoResize;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
-        Background = Brushes.White; FontFamily = new FontFamily("Segoe UI"); FontSize = 14;
+        Background = Paint.Surface; UiFonts.Follow(this); Themes.Follow(this); FontSize = 14;
         var panel = new StackPanel { Margin = new Thickness(24) };
         panel.Children.Add(new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap });
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 18, 0, 0) };
-        var cancel = new Button { Content = T("Отмена"), IsCancel = true, IsDefault = true };
+        var cancel = new Button { Content = refuse ?? T("Отмена"), IsCancel = true, IsDefault = true };
         var ok = new Button { Content = accept };
         ok.Click += (_, _) => DialogResult = true;
         buttons.Children.Add(cancel); buttons.Children.Add(ok);
@@ -40,7 +40,7 @@ internal sealed class ImagePreviewWindow : Window
     {
         Image = image;
         Title = name;
-        Background = (Brush)new BrushConverter().ConvertFromString("#1E2B26")!;
+        Background = Paint.ImageBack;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         var area = SystemParameters.WorkArea;
         Width = Math.Clamp(image.PixelWidth + 40, 360, area.Width * 0.85);

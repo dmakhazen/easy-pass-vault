@@ -14,7 +14,7 @@ namespace EasyPassVault.App;
 /// </summary>
 internal sealed class GeneratorWindow : Window
 {
-    private static readonly Brush Track = Hex("#E3E8E5"), Muted = Hex("#54655C");
+    private static readonly Brush Track = Paint.StrengthTrack, Muted = Paint.TextLabel;
     private readonly Func<string, string> T;
     private readonly TextBlock passwordText = new()
     {
@@ -26,7 +26,7 @@ internal sealed class GeneratorWindow : Window
     private readonly Slider length = new() { Minimum = PasswordOptions.MinLength, Maximum = PasswordOptions.MaxLength, IsSnapToTickEnabled = true, TickFrequency = 1, SmallChange = 1, LargeChange = 4, VerticalAlignment = VerticalAlignment.Center };
     private readonly TextBlock lengthText = new() { FontWeight = FontWeights.SemiBold, Width = 26, TextAlignment = TextAlignment.Right, VerticalAlignment = VerticalAlignment.Center };
     private readonly CheckBox upper = new(), lower = new(), digits = new(), symbols = new(), similar = new();
-    private readonly Button regenerate = new() { Width = 34, Height = 34, Padding = new Thickness(0), Margin = new Thickness(8, 0, 0, 0), Background = Brushes.White };
+    private readonly Button regenerate = new() { Width = 34, Height = 34, Padding = new Thickness(0), Margin = new Thickness(8, 0, 0, 0), Background = Paint.ControlPlain };
     private readonly Button apply = new() { Margin = new Thickness(8, 0, 0, 0), Padding = new Thickness(14, 8, 14, 8) };
     private bool loading = true;
 
@@ -46,9 +46,9 @@ internal sealed class GeneratorWindow : Window
         Title = T("Генератор пароля");
         Width = 460; SizeToContent = SizeToContent.Height; ResizeMode = ResizeMode.NoResize;
         WindowStartupLocation = WindowStartupLocation.CenterOwner; ShowInTaskbar = false;
-        Background = Brushes.White; FontFamily = new FontFamily("Segoe UI"); FontSize = 14; Foreground = Hex("#263832");
+        Background = Paint.Surface; UiFonts.Follow(this); FontSize = 14; Foreground = Paint.Text;
         // Check boxes and the slider take the theme's accent (the Windows accent color): use the app's green instead.
-        var accent = Color.FromRgb(0x2F, 0x70, 0x59);
+        var accent = Paint.Accent.Color;
         foreach (string key in new[] { "SystemAccentColor", "SystemAccentColorLight1", "SystemAccentColorLight2", "SystemAccentColorLight3",
             "SystemAccentColorDark1", "SystemAccentColorDark2", "SystemAccentColorDark3" })
             Resources[key] = accent;
@@ -57,7 +57,7 @@ internal sealed class GeneratorWindow : Window
             "SliderTrackValueFillPressed", "SliderThumbBackground", "SliderThumbBackgroundPressed",
             "CheckBoxCheckBackgroundFillChecked", "CheckBoxCheckBackgroundFillCheckedPointerOver", "CheckBoxCheckBackgroundFillCheckedPressed",
             "CheckBoxCheckBackgroundStrokeChecked", "CheckBoxCheckBackgroundStrokeCheckedPointerOver", "CheckBoxCheckBackgroundStrokeCheckedPressed" })
-            Resources[key] = Hex("#2F7059");
+            Resources[key] = Paint.Accent;
 
         var panel = new StackPanel { Margin = new Thickness(18) };
 
@@ -76,8 +76,8 @@ internal sealed class GeneratorWindow : Window
         System.Windows.Automation.AutomationProperties.SetName(passwordText, T("Пароль"));
         panel.Children.Add(new Border
         {
-            Padding = new Thickness(12), CornerRadius = new CornerRadius(8), Background = Hex("#F4F6F1"),
-            BorderBrush = Hex("#DCE3DC"), BorderThickness = new Thickness(1), Child = output
+            Padding = new Thickness(12), CornerRadius = new CornerRadius(8), Background = Paint.Panel,
+            BorderBrush = Paint.Line, BorderThickness = new Thickness(1), Child = output
         });
 
         var strength = new Grid { Margin = new Thickness(0, 14, 0, 0) };
@@ -105,7 +105,9 @@ internal sealed class GeneratorWindow : Window
         foreach (var (box, label) in new[] { (upper, "Заглавные A–Z"), (lower, "Строчные a–z"), (digits, "Цифры 0–9"),
             (symbols, "Символы"), (similar, "Без похожих: O 0 l 1 I") })
         {
-            box.Content = T(label) + (box == symbols ? " " + PasswordGenerator.SymbolSet[..3] + "…" : "");
+            string words = T(label) + (box == symbols ? " " + PasswordGenerator.SymbolSet[..3] + "…" : "");
+            box.Content = new FitText { Child = new TextBlock { Text = words } };
+            System.Windows.Automation.AutomationProperties.SetName(box, words);
             box.Margin = new Thickness(0, 4, 12, 4);
             box.VerticalContentAlignment = VerticalAlignment.Center;
             box.Checked += (_, _) => OptionsChanged();
@@ -117,11 +119,11 @@ internal sealed class GeneratorWindow : Window
 
         var where = new TextBlock { TextWrapping = TextWrapping.Wrap, FontSize = 13 };
         where.Inlines.Add(new Run(T("Куда") + ": ") { Foreground = Muted });
-        where.Inlines.Add(new Run(destination) { FontWeight = FontWeights.SemiBold, Foreground = Hex("#1D5944") });
+        where.Inlines.Add(new Run(destination) { FontWeight = FontWeights.SemiBold, Foreground = Paint.AccentInk });
         panel.Children.Add(new Border
         {
             Margin = new Thickness(0, 16, 0, 0), Padding = new Thickness(11, 9, 11, 9), CornerRadius = new CornerRadius(8),
-            Background = Hex("#EEF5F0"), BorderBrush = Hex("#C5DACE"), BorderThickness = new Thickness(1), Child = where
+            Background = Paint.DestinationBack, BorderBrush = Paint.DestinationLine, BorderThickness = new Thickness(1), Child = where
         });
 
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 16, 0, 0) };
@@ -174,18 +176,11 @@ internal sealed class GeneratorWindow : Window
     {
         double bits = PasswordGenerator.EntropyBits(Options);
         var level = PasswordGenerator.Strength(bits);
-        var color = bits == 0 ? Track : Hex(level switch { PasswordStrength.Weak => "#B4533F", PasswordStrength.Medium => "#B07A18", _ => "#2F7059" });
+        var color = bits == 0 ? Track : level switch { PasswordStrength.Weak => Paint.StrengthWeak, PasswordStrength.Medium => Paint.StrengthMedium, _ => Paint.Accent };
         strengthFill.Background = color;
         strengthFill.Width = bits == 0 || strengthFill.Parent is not FrameworkElement { ActualWidth: > 0 } track
             ? 0 : track.ActualWidth * Math.Min(1, bits / 128);
         strengthText.Text = bits == 0 ? "—" : T(level switch { PasswordStrength.Weak => "слабая", PasswordStrength.Medium => "средняя", _ => "высокая" });
-        strengthText.Foreground = bits == 0 ? Muted : Hex(level switch { PasswordStrength.Weak => "#96483D", PasswordStrength.Medium => "#754700", _ => "#1D5944" });
-    }
-
-    private static SolidColorBrush Hex(string color)
-    {
-        var brush = (SolidColorBrush)new BrushConverter().ConvertFromString(color)!;
-        brush.Freeze();
-        return brush;
+        strengthText.Foreground = bits == 0 ? Muted : level switch { PasswordStrength.Weak => Paint.BadInk, PasswordStrength.Medium => Paint.WarnInk, _ => Paint.AccentInk };
     }
 }
