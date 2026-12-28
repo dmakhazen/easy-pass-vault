@@ -9,7 +9,7 @@ internal static class RestoreTests
     public static void Run(Ui ui)
     {
         var kept = ui.Layout;
-        ui.Layout = new WindowLayout { KeepPastFiles = false };
+        ui.Layout = new WindowLayout { KeepPastFiles = false, VersionInFileName = false };
         Undo(ui);
         Blocked(ui);
         Files(ui);

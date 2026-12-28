@@ -22,7 +22,7 @@ internal static class SeamTests
     /// <summary>"Show passwords" reaches the deleted ones; "Show" for one of them never opens another.</summary>
     private static void Passwords(Ui ui)
     {
-        ui.Layout = new WindowLayout { KeepPastFiles = false };
+        ui.Layout = new WindowLayout { KeepPastFiles = false, VersionInFileName = false };
         var vault = ui.Create("seam-passwords.kdbx"); var a = Login(vault, "Первая", "Fictional-a"); var b = Login(vault, "Вторая", "Fictional-b"); var c = Login(vault, "Третья", "Fictional-c"); vault.SaveItems([a, b, c]); vault.SaveItem(a with { Password = "Fictional-a2" }); vault.SaveChanges(new() { DeletedItems = [a.Id, b.Id] }, new SaveOptions { Basket = new() });
         ui.Assert(vault.Basket.Count == 2 && vault.Journal.Count(line => line.Version == vault.Version) == 2, "The basket of the test"); ui.Open(vault); ui.Shot("seam-start");
         string Pane() => Ui.Words(ui.Control<StackPanel>("OldEntry")); void Open(string id) { ui.Call("SelectFolder", "basket"); ui.Call("LoadDraft", ui.Session, id); ui.Call("ShowDraft"); ui.Settle(); }
@@ -38,7 +38,7 @@ internal static class SeamTests
     /// <summary>A vault hidden by time keeps what the history gave back: it still does not count as an edit of the user.</summary>
     private static void Hidden(Ui ui)
     {
-        ui.Layout = new WindowLayout { KeepPastFiles = false, AutoCloseMinutes = 15 }; long time = 1_000_000; var clock = ui.Get("idleClock"); ui.Set("idleClock", (Func<long>)(() => time));
+        ui.Layout = new WindowLayout { KeepPastFiles = false, VersionInFileName = false, AutoCloseMinutes = 15 }; long time = 1_000_000; var clock = ui.Get("idleClock"); ui.Set("idleClock", (Func<long>)(() => time));
         var vault = ui.Create("seam-hidden.kdbx"); var a = Login(vault, "Первая", "Fictional-1"); vault.SaveItem(a); vault.SaveItem(a with { Password = "Fictional-2" }); vault.SaveItem(a with { Password = "Fictional-3", Login = "third" }); ui.Open(vault); ui.Call("CheckIdle"); ui.Call("ShowItem", a.Id); ui.Settle();
         ItemVersion Version(int number) => ui.Session.GetHistory(a.Id).Single(version => version.Number == number);
         ui.Call("RestoreField", Version(2), 'p'); ui.Assert(ui.Draft!.Password == "Fictional-1", "The field did not come back"); time += 16 * 60_000; ui.Call("CheckIdle"); ui.Settle(); ui.Assert(ui.Get("session") is null && ui.Get("hiddenVault") is not null, "The vault was not hidden"); foreach (string name in new[] { "LoginField", "SiteField", "TextField", "VisiblePassword", "Search" }) ui.Assert(ui.Control<TextBox>(name) is { Text: "", CanUndo: false }, name + " keeps a text of the hidden vault");
@@ -49,7 +49,7 @@ internal static class SeamTests
 
     private static void Search(Ui ui)
     {
-        ui.Layout = new WindowLayout { KeepPastFiles = false };
+        ui.Layout = new WindowLayout { KeepPastFiles = false, VersionInFileName = false };
         var vault = ui.Create("seam-search.kdbx"); static VaultAttachment Pack(string name) => new(name, AttachmentContent.FromBytes(new byte[10])); string top = vault.Folders[1].Id; var a = Login(vault, "Паспорт", "Fictional-1") with { Attachments = [Pack("договор.pdf")] }; var b = Login(vault, "Удалённая", "Fictional-2") with { Attachments = [Pack("договор старый.pdf")] };
         vault.SaveChanges(new() { Items = [a, b], Folders = [new(top, new(vault.Folders[1].DisplayName, vault.Folders[0].Id) { Color = "red" })] }); vault.SaveChanges(new() { DeletedItems = [b.Id] }, new SaveOptions { Basket = new() }); ui.Open(vault); ui.Shot("seam-search-start"); var search = ui.Control<TextBox>("Search"); var list = ui.Control<ListBox>("ItemList");
         search.Text = "договор"; ui.Shot("seam-search"); string drawn = Ui.Drawn(list); ui.Assert(drawn.Contains("договор.pdf") && !drawn.Contains("Удалённая"), "The names of attachments and the basket: " + drawn);

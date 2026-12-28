@@ -1434,13 +1434,13 @@ try
         using (var vault = VaultSession.Open(plain, password)) Check(vault.Version == 4 && vault.NewerVersionPath is null, "The newest file without a number in its name is called old");
 
         string settings = Path.Combine(folderPath, WindowLayout.FileName);
-        Check(!new WindowLayout().VersionInFileName, "The version is in file names by default");
-        var layout = new WindowLayout { VersionInFileName = true, RecentVaults = RecentVaultList.Empty.Touch(plain, new DateTime(2026, 12, 1, 0, 0, 0, DateTimeKind.Utc), 4) };
-        Check(WindowLayoutStore.Save(settings, layout) && WindowLayoutStore.Load(settings) == layout && layout.Normalize(new(0, 0, 1920, 1080)).RecentVaults[0].Version == 4, "The settings did not survive a roundtrip");
+        Check(new WindowLayout() is { VersionInFileName: true, KeepPastFiles: true, PastFiles: 3 }, "The version is not in file names by default, or no past files are kept");
+        var layout = new WindowLayout { VersionInFileName = false, RecentVaults = RecentVaultList.Empty.Touch(plain, new DateTime(2026, 12, 1, 0, 0, 0, DateTimeKind.Utc), 4) };
+        Check(WindowLayoutStore.Save(settings, layout) && WindowLayoutStore.Load(settings) == layout && layout.Normalize(new(0, 0, 1920, 1080)).RecentVaults[0].Version == 4, "The settings did not survive a roundtrip"); Check(WindowLayoutStore.Load(settings) is { VersionInFileName: false, KeepPastFiles: true, PastFiles: 3 }, "A written \"off\" was turned on");
         var noted = layout.RecentVaults.WithVersion(plain, 9);
         Check(noted[0].Version == 9 && noted[0].OpenedUtc == layout.RecentVaults[0].OpenedUtc && noted.WithVersion(numbered, 5) == noted, "Noting a version changed something else");
         File.WriteAllText(settings, "{\"RecentVaults\":[{\"Path\":" + System.Text.Json.JsonSerializer.Serialize(plain) + ",\"OpenedUtc\":\"2026-01-01T00:00:00Z\",\"Version\":\"x\"}]}");
-        Check(WindowLayoutStore.Load(settings) is { VersionInFileName: false, RecentVaults: [{ Version: 0 }] }, "Settings of an older program or a damaged number are not read");
+        Check(WindowLayoutStore.Load(settings) is { VersionInFileName: true, KeepPastFiles: true, RecentVaults: [{ Version: 0 }] }, "Settings of an older program or a damaged number are not read");
     });
     Test("history: a text patch gives back the exact text, only from its own base", () =>
     {
@@ -1807,7 +1807,7 @@ try
         }
         string settings = Path.Combine(root, "copy-settings.json"); var layout = new WindowLayout { KeepCopy = true, CopyFolder = disk, Copies = list.With(new(V("b.kdbx"), disk, Owed: true)), Language = "es" };
         Check(WindowLayoutStore.Save(settings, layout) && WindowLayoutStore.Load(settings) == layout && layout.Normalize(new(0, 0, 1920, 1080)) is { KeepCopy: true, Copies.Count: 2 }, "The records did not survive a roundtrip");
-        Check(new WindowLayout() is { KeepCopy: false, CopyFolder: null, KeepHistory: true, HistoryVersions: 10, HistoryAttachmentMegabytes: 1, SearchBothAlphabets: false, SearchOtherLayout: false, SaveView: SaveView.Button, VersionInFileName: false, KeepPastFiles: true, PastFiles: 3, Compact: false }, "The defaults");
+        Check(new WindowLayout() is { KeepCopy: false, CopyFolder: null, KeepHistory: true, HistoryVersions: 10, HistoryAttachmentMegabytes: 1, SearchBothAlphabets: false, SearchOtherLayout: false, SaveView: SaveView.Button, VersionInFileName: true, KeepPastFiles: true, PastFiles: 3, Compact: false }, "The defaults");
         File.WriteAllText(settings, """{"KeepCopy":true,"PastFiles":5,"Copies":[{"Vault":"C:\\a.kdbx","Folder":"E:\\x","Name":"..\\b.kdbx","Hash":"zz","Version":-4},{"Vault":7},5,null]}""");
         Check(WindowLayoutStore.Load(settings) is { PastFiles: 5, Copies.Count: 0 } read && read.Normalize(new(0, 0, 1920, 1080)) is { KeepCopy: false }, "Damaged records spoiled the other settings, or a copy without a folder is on");
         Check(VaultCopyList.CleanFolder("E:\\Копии\\") == disk && VaultCopyList.CleanFolder("E:\\") == "E:\\" && VaultCopyList.CleanFolder("Копии") is null && VaultCopying.SameDrive("c:\\a\\b.kdbx", "C:\\x") && !VaultCopying.SameDrive("C:\\a", "E:\\a") && VaultCopying.IsNetwork("\\\\nas.example.net\\copies"), "Folders and disks");

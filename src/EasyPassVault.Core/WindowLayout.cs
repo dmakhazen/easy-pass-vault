@@ -40,9 +40,10 @@ public sealed record WindowLayout
     public bool EnterOpensFormerVersions { get; init; }
     /// <summary>Passwords of entries are seen as soon as an entry, its history or the list of edits is opened. The master password never is.</summary>
     public bool AlwaysShowPasswords { get; init; }
-    /// <summary>"Save" creates a new file with the version in its name. Off until chosen in the settings.</summary>
-    public bool VersionInFileName { get; init; }
-    /// <summary>The previous contents stay next to the vault as files: "previous copies of the vault".</summary>
+    /// <summary>"Save" creates a new file with the version in its name. Settings from before this field have it on too; a written "off" stays off.</summary>
+    public bool VersionInFileName { get; init; } = true;
+    /// <summary>The previous contents stay next to the vault as files: "previous copies of the vault". Only together with
+    /// <see cref="VersionInFileName"/>: without it none are made, and this choice waits until it is on again.</summary>
     public bool KeepPastFiles { get; init; } = true;
     public int PastFiles { get; init; } = 3;
     public static readonly int[] PastFileChoices = [1, 2, 3, 5, 10, 20];

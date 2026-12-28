@@ -117,7 +117,7 @@ internal static class JointTests
             void Start()
             {
                 if (Get("session") is not null) { Call("ClearPending"); Await((Task)Call("LockVault")!); }
-                Set("layout", new WindowLayout { AutoCloseMinutes = 15, KeepPastFiles = false }); Set("session", VaultSession.Open(path, password)); Call("EnterWorkspace"); Arrange(); Call("CheckIdle");
+                Set("layout", new WindowLayout { AutoCloseMinutes = 15, KeepPastFiles = false, VersionInFileName = false }); Set("session", VaultSession.Open(path, password)); Call("EnterWorkspace"); Arrange(); Call("CheckIdle");
             }
             VaultSession Vault() => (VaultSession)Get("session")!;
             Start();

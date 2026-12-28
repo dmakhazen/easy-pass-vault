@@ -106,8 +106,54 @@ internal static class NameTests
             string folder = NewFolder("settings"), file = Path.Combine(folder, WindowLayout.FileName);
             File.WriteAllText(file, """{"Left":10,"Top":20,"Width":1180,"Height":760,"Compact":true,"FoldersWidth":220,"ListWidth":310,"FolderSort":1,"ItemSort":1,"RecentVaults":[{"Path":"C:\\demo\\Personal_2026-11-07_v7.kdbx","OpenedUtc":"2026-11-07T10:00:00Z"}],"Generator":{"Length":24}}""");
             var old = WindowLayoutStore.Load(file).Normalize(new(0, 0, 1920, 1080));
-            Check(old is { Compact: true, KeepPastFiles: true, PastFiles: 3, KeepHistory: true, VersionInFileName: false, KeepCopy: false } && old.RecentVaults is [{ Version: 0 }] && old.Generator.Length == 24, "The settings of 0.27: " + old);
-            foreach (string bad in new[] { "", "{", "null", "[]", "{\"Copies\":null,\"RecentVaults\":7,\"Generator\":null}", new string('\0', 500) }) { File.WriteAllText(file, bad); Check(WindowLayoutStore.Load(file).Normalize(new(0, 0, 1920, 1080)) is { KeepPastFiles: true }, "Damaged settings: " + bad); }
+            Check(old is { Compact: true, KeepPastFiles: true, PastFiles: 3, KeepHistory: true, VersionInFileName: true, KeepCopy: false } && old.RecentVaults is [{ Version: 0 }] && old.Generator.Length == 24, "The settings of 0.27: " + old);
+            foreach (string bad in new[] { "", "{", "null", "[]", "{\"Copies\":null,\"RecentVaults\":7,\"Generator\":null}", new string('\0', 500) }) { File.WriteAllText(file, bad); Check(WindowLayoutStore.Load(file).Normalize(new(0, 0, 1920, 1080)) is { KeepPastFiles: true, VersionInFileName: true }, "Damaged settings: " + bad); }
+            File.WriteAllText(file, """{"VersionInFileName":false,"KeepPastFiles":true,"PastFiles":5}"""); Check(WindowLayoutStore.Load(file) is { VersionInFileName: false, KeepPastFiles: true, PastFiles: 5 }, "The written choice was changed");
+        });
+        foreach (bool inName in new[] { false, true })
+            Test("names: past files turned off stay for good, turned on again they are counted" + (inName ? ", the version in names" : ""), () =>
+            {
+                string folder = NewFolder("off-" + inName), file = Path.Combine(folder, "Demo.kdbx"); File.WriteAllBytes(file, Numbered(5));
+                using var vault = VaultSession.Open(file, Samples.Password); for (int n = 1; n <= 5; n++) Edit(vault, "on" + n, inName: true);
+                Check(vault.Version == 10 && Names(folder) == "Demo.kdbx Demo_v10.kdbx Demo_v7.kdbx Demo_v8.kdbx Demo_v9.kdbx", "Three past files and the one from before the marks: " + Names(folder));
+                var guarded = new Guarded(folder); guarded.Except(vault.FilePath); string open = vault.FilePath;
+                for (int n = 1; n <= 4; n++)
+                {
+                    Edit(vault, "off" + n, inName, past: 0); guarded.Check("Without past files, save " + n);
+                    Check(Directory.GetFiles(folder).Length == 5 && vault.FilePath == (inName ? Path.Combine(folder, $"Demo_v{10 + n}.kdbx") : open) && vault.PastFiles.Select(past => past.Version).Order().SequenceEqual([7, 8, 9]), $"Save {n}: {Names(folder)}");
+                }
+                // Both on again: the number goes on, and now the oldest of all go.
+                byte[] before = File.ReadAllBytes(vault.FilePath); Edit(vault, "on again", inName: true);
+                Check(vault.Version == 15 && Names(folder) == "Demo.kdbx Demo_v14.kdbx Demo_v15.kdbx Demo_v8.kdbx Demo_v9.kdbx" && File.ReadAllBytes(Path.Combine(folder, "Demo_v14.kdbx")).AsSpan().SequenceEqual(before), "Turned on again: " + Names(folder));
+            });
+        Test("names: a vault without a number gets one with the first save, nothing without a number stays", () =>
+        {
+            // Made by this program and saved without the version in the name, with past files or without.
+            foreach (int past in new[] { 0, 3 })
+            {
+                string folder = NewFolder("first-" + past), file = Path.Combine(folder, "Demo.kdbx"); File.WriteAllBytes(file, Numbered(5));
+                using var vault = VaultSession.Open(file, Samples.Password); for (int n = 1; n <= 2; n++) Edit(vault, "old" + n, inName: false, past);
+                if (past == 0) Check(Names(folder) == "Demo.kdbx", "The old way without past files: " + Names(folder));
+                byte[] before = File.ReadAllBytes(file); Edit(vault, "first", inName: true);
+                Check(vault.FilePath == Path.Combine(folder, "Demo_v8.kdbx") && vault.Version == 8 && !File.Exists(file) && File.ReadAllBytes(Path.Combine(folder, "Demo_v7.kdbx")).AsSpan().SequenceEqual(before) && vault.PastFiles.Any(one => one is { Name: "Demo_v7.kdbx", Version: 7 }) && vault.FindMain() is null, $"The first save, {past} past files before: {Names(folder)}");
+                using (var kept = VaultSession.Open(Path.Combine(folder, "Demo_v7.kdbx"), Samples.Password)) Check(kept.Version == 7 && kept.FindMain() is { State: MainState.Healthy, Version: 8 }, "The past file has another number inside");
+                Edit(vault, "second", inName: true); Check(vault.Version == 9 && !File.Exists(file) && File.Exists(Path.Combine(folder, "Demo_v8.kdbx")), "The second save: " + Names(folder));
+            }
+            {   // The name is taken by a file of the user: neither is lost.
+                string folder = NewFolder("first-taken"), file = Path.Combine(folder, "Demo.kdbx"), own = Path.Combine(folder, "Demo_v6.kdbx"); File.WriteAllBytes(file, Numbered(5));
+                using var vault = VaultSession.Open(file, Samples.Password); Edit(vault, "old", past: 0); byte[] before = File.ReadAllBytes(file); File.WriteAllText(own, "файл пользователя"); Edit(vault, "first", inName: true);
+                Check(vault.FilePath == Path.Combine(folder, "Demo_v7.kdbx") && !File.Exists(file) && File.ReadAllText(own) == "файл пользователя" && File.ReadAllBytes(Path.Combine(folder, "Demo_v6 (2).kdbx")).AsSpan().SequenceEqual(before), "The name was taken: " + Names(folder));
+            }
+            {   // After the update of the format: the update keeps the name, the next save adds the number.
+                string folder = NewFolder("first-upgrade"), file = Path.Combine(folder, "Demo.kdbx"); File.WriteAllBytes(file, Unmarked("")); byte[] original = File.ReadAllBytes(file);
+                using var vault = VaultSession.Open(file, Samples.Password); vault.Upgrade(new(), new() { VersionInName = true, PastFiles = 3 }); Check(Names(folder) == "Demo.kdbx Demo_format-v1.kdbx", "The update: " + Names(folder));
+                int number = vault.Version; byte[] before = File.ReadAllBytes(file); Edit(vault, "first", inName: true);
+                Check(Names(folder) == string.Join(" ", new[] { "Demo_format-v1.kdbx", $"Demo_v{number}.kdbx", $"Demo_v{number + 1}.kdbx" }.Order(StringComparer.OrdinalIgnoreCase)) && File.ReadAllBytes(Path.Combine(folder, $"Demo_v{number}.kdbx")).AsSpan().SequenceEqual(before) && File.ReadAllBytes(Path.Combine(folder, "Demo_format-v1.kdbx")).AsSpan().SequenceEqual(original), "The first save after the update: " + Names(folder));
+            }
+            {   // Without the marks of 1.47 it could be the only file the user keeps: it stays under its own name, untouched.
+                string folder = NewFolder("first-unmarked"), file = Path.Combine(folder, "Demo.kdbx"); File.WriteAllBytes(file, Numbered(5)); var guarded = new Guarded(folder);
+                using var vault = VaultSession.Open(file, Samples.Password); Edit(vault, "first", inName: true); guarded.Check("A file from before the marks"); Check(Names(folder) == "Demo.kdbx Demo_v6.kdbx" && vault.PastFiles.Count == 0, "A file from before the marks: " + Names(folder));
+            }
         });
     }
 }

@@ -69,7 +69,7 @@ internal static class BasketTests
         var keptLayout = Get("layout"); var keptPath = Get("layoutPath"); var keptWelcome = Get("welcomePath"); var keptQuestion = Get("askYesNo");
         string settings = Path.Combine(root, "basket-settings.json");
         Set("layoutPath", settings);
-        Set("layout", new WindowLayout { KeepPastFiles = false });
+        Set("layout", new WindowLayout { KeepPastFiles = false, VersionInFileName = false });
         var questions = new List<string>(); bool answer = true;
         Set("askYesNo", (Func<string, string, bool>)((text, _) => { questions.Add(text); return answer; }));
         const string password = "Fictional-basket-482!";

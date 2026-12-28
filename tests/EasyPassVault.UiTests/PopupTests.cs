@@ -41,7 +41,7 @@ internal sealed class PopupTests(Window window, FrameworkElement view, string ro
             made.SaveItems([entry, new(file, made.Folders[2].Id, ItemKind.Text, "network.txt", Text: "# Example\nRouter: demo-router")]);
             made.SaveItem(entry with { Login = "second@example.com" });
         }
-        Set("layout", new WindowLayout { KeepPastFiles = false }); Set("session", VaultSession.Open(path, password)); Call("EnterWorkspace");
+        Set("layout", new WindowLayout { KeepPastFiles = false, VersionInFileName = false }); Set("session", VaultSession.Open(path, password)); Call("EnterWorkspace");
         foreach (var (language, name, theme) in new[] { (5, "ar", ThemeNames.Default), (5, "ar", "nord"), (0, "ru", "nord"), (0, "ru", "latte") })
         {
             where = $"{name}-{theme}"; ThemeAudit.Apply(theme); Call("SetLanguage", language); Call("ShowItem", mail); LayMain();

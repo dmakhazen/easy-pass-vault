@@ -71,7 +71,7 @@ internal static class FolderLookTests
 
         var keptLayout = Get("layout"); var keptPath = Get("layoutPath"); var keptWelcome = Get("welcomePath");
         Set("layoutPath", Path.Combine(root, "folders-settings.json"));
-        Set("layout", new WindowLayout { KeepPastFiles = false });
+        Set("layout", new WindowLayout { KeepPastFiles = false, VersionInFileName = false });
         const string password = "Fictional-folders-482!";
         string file = Path.Combine(root, "demo-folders.kdbx");
         var vault = TestVault.Create(file, password);

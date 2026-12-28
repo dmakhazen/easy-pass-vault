@@ -8,7 +8,7 @@ internal static class UndoStress
     public static void Run(Ui ui, int seed, int steps)
     {
         var random = new Random(seed);
-        ui.Layout = new WindowLayout { KeepPastFiles = false };
+        ui.Layout = new WindowLayout { KeepPastFiles = false, VersionInFileName = false };
         var vault = ui.Create($"undo-{seed}.kdbx");
         string folder = vault.Folders[1].Id;
         var ids = Enumerable.Range(0, 6).Select(_ => Ui.NewId()).ToArray();

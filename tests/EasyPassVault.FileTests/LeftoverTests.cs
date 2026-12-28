@@ -346,25 +346,28 @@ internal static class LeftoverTests
         window.Call("SetLanguage", 0); window.Lay(); window.Idle();
         var open = Buttons(pane).First(button => button.Content is "Открыть v.6"); open.RaiseEvent(new(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
         Check(window.Session.FilePath == file && File.Exists(file) && Temporary(folder) == 0 && window.Control<TextBlock>("Status").Text == "Хранилище открыто", "After the choice: " + Names(folder) + " " + window.Control<TextBlock>("Status").Text);
-        window.Call("ShowItem", window.Session.Items[0].Id); window.Type("LoginField", "после обрыва"); Check(window.Save(), "Not saved"); window.Close(); Check(LoginIn(file) == "после обрыва", "The saved contents");
+        window.Call("ShowItem", window.Session.Items[0].Id); window.Type("LoginField", "после обрыва"); Check(window.Save(), "Not saved"); string next = window.Session.FilePath; window.Close(); Check(next == Path.Combine(folder, "Demo_v7.kdbx") && !File.Exists(file) && LoginIn(next) == "после обрыва", "The saved contents: " + Names(folder));
 
         // One of the two is damaged: the other one is offered. Both are: nothing is called intact, it is the usual screen with the past files.
+        foreach (bool inName in new[] { true, false })
         foreach (var (broken, first) in new[] { ("new", "Открыть v.5"), ("old", "Открыть v.6"), ("both", "Открыть v.4") })
         {
-            folder = NewFolder("window-half-" + broken); file = Killed(folder, "halfway"); var parts = Directory.GetFiles(folder, "*.tmp");
+            window.Set("layout", inName ? new WindowLayout() : new WindowLayout { VersionInFileName = false }); folder = NewFolder("window-half-" + broken + (inName ? "" : "-plain")); file = Killed(folder, "halfway"); var parts = Directory.GetFiles(folder, "*.tmp");
             foreach (string part in parts.Where(part => broken == "both" || part.EndsWith(".old.tmp") == (broken == "old"))) Damage(part);
             var before = Contents(folder); Check(window.Open(file, Password), broken + ": the screen did not come"); window.Lay(); window.Idle(); if (broken == "both") window.Picture("unfinished-both-damaged"); text = Texts(pane);
             Check(text.Contains("Данные целы") == (broken != "both") && text.Contains("прервалось") == (broken != "both") && text.Contains("Файл Demo.kdbx не найден") == (broken == "both"), broken + ": " + text);
             Check((string)Buttons(pane).First(button => (button.Content as string)?.StartsWith("Открыть v") == true).Content == first, broken + ": offered first: " + text);
             Buttons(pane).First(button => (string?)button.Content == first).RaiseEvent(new(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
-            window.Call("ShowItem", window.Session.Items[0].Id); window.Type("LoginField", "дальше"); Check(window.Save() && window.Session.FilePath == file && LoginIn(file) == "дальше", broken + ": the next save"); window.Close();
+            // The whole part is the main file again, byte for byte; without past files the next save replaces it like any other main file.
+            if (broken != "both") Check(before[parts.Single(part => part.EndsWith(".old.tmp") != (broken == "old"))].AsSpan().SequenceEqual(File.ReadAllBytes(file)), $"{broken}: the whole part did not become the main file: {Names(folder)}");
+            window.Call("ShowItem", window.Session.Items[0].Id); window.Type("LoginField", "дальше"); Check(window.Save() && (window.Session.FilePath == file) == !inName && LoginIn(window.Session.FilePath) == "дальше", broken + ": the next save: " + Names(folder)); window.Close();
             // What was damaged is not called a copy, and nothing whole is lost.
             foreach (var (name, bytes) in before.Where(pair => pair.Key.EndsWith(".kdbx") && !pair.Key.EndsWith("_v2.kdbx"))) Check(StillThere(folder, bytes), $"{broken}: {Path.GetFileName(name)} is gone: {Names(folder)}");
-            foreach (string part in parts.Where(part => broken != "both" && part.EndsWith(".old.tmp") != (broken == "old"))) Check(StillThere(folder, before[part]), $"{broken}: the whole part is gone: {Names(folder)}");
+            foreach (string part in parts.Where(part => inName && broken != "both" && part.EndsWith(".old.tmp") != (broken == "old"))) Check(StillThere(folder, before[part]), $"{broken}: the whole part is gone: {Names(folder)}");
         }
 
         // Broken off before the replacement: nothing is asked and no screen comes, the unsaved version becomes a past file, the numbers go on after it.
-        folder = NewFolder("window-unsaved"); file = Killed(folder, "after-verify"); byte[] unsaved = File.ReadAllBytes(Directory.GetFiles(folder, "*.tmp").Single());
+        window.Set("layout", new WindowLayout()); folder = NewFolder("window-unsaved"); file = Killed(folder, "after-verify"); byte[] unsaved = File.ReadAllBytes(Directory.GetFiles(folder, "*.tmp").Single());
         Check(window.Open(file, Password) && window.Session.Version == 5 && window.Session.FilePath == file, "The whole main file does not open as usual");
         window.Call("ShowItem", window.Session.Items[0].Id); window.Type("LoginField", "другое"); Check(window.Save(), "Not saved after a broken save");
         object run = window.Get("saveRun")!; Check(((string)run.GetType().GetProperty("Title")!.GetValue(run)!).EndsWith("v.7") && window.Session.Version == 7 && window.Control<TextBlock>("Status").Text == "Сохранено и проверено: v.7", "The number shown and the number saved differ: " + window.Control<TextBlock>("Status").Text);

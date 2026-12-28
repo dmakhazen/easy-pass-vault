@@ -60,7 +60,7 @@ internal static class L10nTests
         foreach (string login in new[] { "second@example.com", "third@example.com", "fourth@example.com" })
         {
             Call("ShowItem", mail); Look("prepare"); Control<TextBox>("LoginField").Text = login;
-            var save = (Task<bool>)Call("SaveChanges", new object?[] { null })!; Await(save); Assert(save.Result, "the vault was not saved");
+            var save = (Task<bool>)Call("SaveChanges", new object?[] { null })!; Await(save); Assert(save.Result, "the vault was not saved"); path = ((VaultSession)Get("session")!).FilePath;
         }
         found.Clear();
         Each("entry", () => Call("ShowItem", mail), () => { });

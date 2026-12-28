@@ -109,5 +109,5 @@ public partial class MainWindow
         OpenClick(sender, e);
     }
 
-    private int PastFilesKept => layout.KeepPastFiles ? layout.PastFiles : 0;
+    private int PastFilesKept => layout is { VersionInFileName: true, KeepPastFiles: true } ? layout.PastFiles : 0;
 }

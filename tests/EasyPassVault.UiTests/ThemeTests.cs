@@ -125,7 +125,7 @@ internal sealed class ThemeTests(Window window, FrameworkElement view, string ro
         Call("SetLanguage", 0); Call("SetCompact", false);
 
         // ----- Pictures of the main screens in every theme; the theme is changed while they are open -----
-        WindowLayout sample = new() { KeepPastFiles = false };
+        WindowLayout sample = new() { KeepPastFiles = false, VersionInFileName = false };
         Set("layout", sample);
         string path = Path.Combine(root, "demo-vault.kdbx");
         using (var vault = TestVault.Create(path, password))

@@ -20,11 +20,14 @@ public partial class MainWindow
     private sealed record Choices(bool History, int Versions, int Attachments, bool Alphabets, bool Keyboard, bool Former, bool FormerEnter, SaveView Save, bool NameVersion,
         bool Copies, int CopyCount, bool Disk, string? Folder, bool Passwords, bool Updates, int AutoClose, int Basket)
     {
+        /// <summary>Previous copies are made only with the version in the name. Without it the choice about them stays as it was and waits.</summary>
+        public bool Keeps => NameVersion && Copies;
+
         /// <summary>A number under a setting that is off cannot be changed.</summary>
         public Choices Against(Choices now) => this with
         {
             Versions = History ? Versions : now.Versions, Attachments = History ? Attachments : now.Attachments,
-            CopyCount = Copies ? CopyCount : now.CopyCount, Folder = Disk ? Folder : now.Folder,
+            Copies = NameVersion ? Copies : now.Copies, CopyCount = Keeps ? CopyCount : now.CopyCount, Folder = Disk ? Folder : now.Folder,
             FormerEnter = Former ? FormerEnter : now.FormerEnter
         };
     }
@@ -182,12 +185,12 @@ public partial class MainWindow
         settingsLocked = !Features.Versions;
         Row(saving, "Версия в имени файла", "Автоматически добавлять номер версии хранилища в имя файла", NamePicture(set.NameVersion),
             Switch("name", "Версия в имени файла", set.NameVersion, () => Choose(d => d with { NameVersion = !d.NameVersion })), set.NameVersion != now.NameVersion);
-        Row(saving, "Предыдущие копии хранилища", set.Copies ? "Сохранять несколько последних файлов хранилища. Если компьютер выключится во время сохранения или файл испортится, данные останутся в предыдущей копии"
-            : "Новые копии не создаются. Если файл испортится, свежей копии не будет", FilesPicture(set.NameVersion, set.Copies ? set.CopyCount : 0),
-            Switch("copies", "Предыдущие копии хранилища", set.Copies, () => Choose(d => d with { Copies = !d.Copies })), set.Copies != now.Copies);
+        Row(saving, "Предыдущие копии хранилища", !set.NameVersion ? "Копии создаются, только когда включена настройка «Версия в имени файла»" : set.Copies ? "Сохранять несколько последних файлов хранилища. Если компьютер выключится во время сохранения или файл испортится, данные останутся в предыдущей копии"
+            : "Новые копии не создаются. Если файл испортится, свежей копии не будет", FilesPicture(set.NameVersion, set.Keeps ? set.CopyCount : 0),
+            Switch("copies", "Предыдущие копии хранилища", set.Keeps, () => Choose(d => d with { Copies = !d.Copies }), set.NameVersion), set.Copies != now.Copies, waits: !set.NameVersion);
         Row(saving, "Сколько последних копий хранилища держать в виде файлов", null, CountPicture(set.CopyCount),
-            Segments("count", "Сколько последних копий хранилища держать в виде файлов", WindowLayout.PastFileChoices, set.CopyCount, count => count.ToString(UiCulture), count => Choose(d => d with { CopyCount = count }), set.Copies),
-            now.Copies && set.CopyCount != now.CopyCount, off: !set.Copies);
+            Segments("count", "Сколько последних копий хранилища держать в виде файлов", WindowLayout.PastFileChoices, set.CopyCount, count => count.ToString(UiCulture), count => Choose(d => d with { CopyCount = count }), set.Keeps),
+            now.Copies && set.CopyCount != now.CopyCount, off: !set.Keeps);
 
         settingsLocked = false;
         var copy = Section("Копия");
@@ -247,8 +250,9 @@ public partial class MainWindow
         return button;
     }
 
-    /// <summary>One setting. A changed one has a coloured line on the left; one that depends on a setting that is off is pale.</summary>
-    private void Row(StackPanel section, string name, string? hint, UIElement? picture, FrameworkElement control, bool changed, bool off = false, bool bold = false)
+    /// <summary>One setting. A changed one has a coloured line on the left; one that depends on a setting that is off is pale. One that
+    /// <paramref name="waits"/> for another is gray too, but its words say why, so they and the picture can be read.</summary>
+    private void Row(StackPanel section, string name, string? hint, UIElement? picture, FrameworkElement control, bool changed, bool off = false, bool bold = false, bool waits = false)
     {
         var words = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
         // The format of the open vault does not have it: gray, without the picture, and the value stays what it is.
@@ -256,6 +260,7 @@ public partial class MainWindow
         words.Children.Add(title);
         if (hint is not null) words.Children.Add(new TextBlock { Text = T(hint), FontSize = 12.5, Foreground = settingsLocked ? LockedInk : QuietInk, TextWrapping = TextWrapping.Wrap });
         if (settingsLocked) { title.Foreground = LockedInk; control.IsEnabled = false; control.Opacity = Themes.IsDefault ? 0.45 : 1; AddRow(section, words, control, changed: false); return; }
+        if (waits) { title.Foreground = LockedInk; if (Themes.IsDefault) control.Opacity = 0.45; }
         if (picture is not null) words.Children.Add(picture);
         AddRow(section, words, control, changed, off);
     }
@@ -412,7 +417,10 @@ public partial class MainWindow
                 : new(Numbers("Хранить удалённое {0} дней вместо {1}?", set.Basket, now.Basket), Number("Записи и файлы, которые лежат в корзине дольше {0} дней, удалятся после «Сохранить». Вернуть их будет нельзя.", set.Basket),
                     Number("Оставить {0} дней", now.Basket), Number("Хранить {0} дней", set.Basket), d => d with { Basket = now.Basket }, BasketRow(now.Basket, now.Basket), BasketRow(now.Basket, set.Basket)));
         }
-        if (now.Copies && !set.Copies)
+        if (now.Keeps && !set.NameVersion)
+            list.Add(new(T("Не добавлять версию в имя файла?"), T("Без версии в имени файла программа не создаёт предыдущие копии. Уже созданные останутся в папке."), "Оставить", "Не добавлять", d => d with { NameVersion = true },
+                KeptRow(stops: false), KeptRow(stops: true)));
+        else if (now.Keeps && !set.Copies)
             list.Add(new(T("Не хранить предыдущие копии?"), T("Новые копии хранилища рядом не создаются. Уже созданные останутся в папке."), "Оставить", "Не хранить", d => d with { Copies = true, CopyCount = now.CopyCount },
                 FilesRow(now.CopyCount, Math.Max(now.CopyCount, 3)), FilesRow(0, Math.Max(now.CopyCount, 3))));
         else if (now.Copies && set.CopyCount < now.CopyCount)

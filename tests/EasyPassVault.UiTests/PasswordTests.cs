@@ -9,7 +9,7 @@ internal static class PasswordTests
     public static void Run(Ui ui)
     {
         var kept = ui.Layout;
-        ui.Layout = new WindowLayout { KeepPastFiles = false };
+        ui.Layout = new WindowLayout { KeepPastFiles = false, VersionInFileName = false };
         ui.Assert(!new WindowLayout().AlwaysShowPasswords, "Passwords are shown without being asked");
         var vault = ui.Create("passwords.kdbx"); string home = vault.Folders[1].Id;
         var mail = new VaultItem(Ui.NewId(), home, ItemKind.Login, "Почта Example", "sample@example.com", "Fictional-old"); var bank = new VaultItem(Ui.NewId(), home, ItemKind.Login, "Банк Demo", "bank", "Fictional-bank");

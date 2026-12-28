@@ -63,7 +63,7 @@ internal static class LastSeamTests
     private static void LookOnly(Ui ui)
     {
         string file = Make(ui, "newer.kdbx", "3"); byte[] bytes = File.ReadAllBytes(file);
-        ui.Layout = new WindowLayout { KeepPastFiles = false, AlwaysShowPasswords = true, SearchFormerVersions = true, EnterOpensFormerVersions = true }; Open(ui, file);
+        ui.Layout = new WindowLayout { KeepPastFiles = false, VersionInFileName = false, AlwaysShowPasswords = true, SearchFormerVersions = true, EnterOpensFormerVersions = true }; Open(ui, file);
         ui.Call("LookClick", ui.Window, new RoutedEventArgs()); ui.Assert(!(bool)ui.Call("get_LookOpen")!, "“Language and appearance” opens over the question about the format"); ui.Call("LeaveUpdate");
         string Pane() => Ui.Words(ui.Control<StackPanel>("OldEntry"));
         ui.Call("ShowItem", Id(1)); ui.Shot("seams-look-only"); ui.Assert(Pane().Contains("Demo-second"), "«Всегда» does not show the password of a file to look at: " + Pane());
@@ -90,7 +90,7 @@ internal static class LastSeamTests
     private static void First(Ui ui)
     {
         string file = Make(ui, "first.kdbx", ""); long time = 1_000_000; ui.Set("idleClock", (Func<long>)(() => time)); ui.Set("systemDialogUsed", (Func<bool>)(() => false));
-        ui.Layout = new WindowLayout { KeepPastFiles = false, AutoCloseMinutes = 15 };
+        ui.Layout = new WindowLayout { KeepPastFiles = false, VersionInFileName = false, AutoCloseMinutes = 15 };
         // Closing by time while the question is on the screen: it is no answer, so the question comes again.
         Open(ui, file); ui.Assert(View(ui) == "Format", "no question"); ui.Call("CheckIdle"); time += 16 * 60_000; ui.Call("CheckIdle"); ui.Settle(); ui.Shot("seams-closed");
         ui.Assert(ui.Get("session") is null && ui.Get("hiddenVault") is null && View(ui) == "Closed" && !Shown(ui, "FormatButton") && !Shown(ui, "FormatStrip"), "closing by time leaves the question about the format");
@@ -111,7 +111,7 @@ internal static class LastSeamTests
     /// <summary>The windows about the formats in every theme: the question, the gray settings, the table with the open format, the header with the button, the newer file.</summary>
     private static void Themes(Ui ui)
     {
-        ui.Layout = new WindowLayout { KeepPastFiles = false }; string file = Make(ui, "themes.kdbx", ""), newer = Make(ui, "themes-newer.kdbx", "3");
+        ui.Layout = new WindowLayout { KeepPastFiles = false, VersionInFileName = false }; string file = Make(ui, "themes.kdbx", ""), newer = Make(ui, "themes-newer.kdbx", "3");
         void Each(string name, Action open, Action close)
         {
             foreach (var theme in ThemeNames.All)
@@ -133,7 +133,7 @@ internal static class LastSeamTests
 
     private static void Licenses(Ui ui)
     {
-        ui.Layout = new WindowLayout { KeepPastFiles = false }; Open(ui, Path.Combine(ui.Root, "first.kdbx")); ui.Call("SelectFolder", "otp"); ui.Call("OpenOtpImport"); ui.Settle();
+        ui.Layout = new WindowLayout { KeepPastFiles = false, VersionInFileName = false }; Open(ui, Path.Combine(ui.Root, "first.kdbx")); ui.Call("SelectFolder", "otp"); ui.Call("OpenOtpImport"); ui.Settle();
         var opened = new List<Uri>(); var kept = ui.Get("openInBrowser"); ui.Set("openInBrowser", (Action<Uri>)opened.Add);
         foreach (var way in new[] { "MicrosoftCamera", "OpenCvCamera" })
         {

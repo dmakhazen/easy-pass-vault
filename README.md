@@ -19,7 +19,7 @@ A free vault for passwords and texts on Windows x64. Everything lies in one encr
 - **Trash.** A deleted entry or file can be restored for 30 days. One-time codes do not go to the trash.
 - **Search** in all folders and in old versions.
 - **Password generator** and **expiry dates**.
-- **Safe save.** The new file is checked before it takes the place of the old one. In the format v2 previous copies stay next to it.
+- **Safe save.** The new file is checked before it takes the place of the old one. In the format v2 every save makes a new file with the version in its name, and previous copies stay next to it.
 - **Closing by itself** when you do not use the program.
 - **10 languages, 16 themes, 21 fonts.**
 
@@ -96,7 +96,8 @@ The section **Authenticator (OTP)** is above the folders. Click a code to copy i
 
 #### Where the copies are
 
-- **Previous copies** lie next to the vault: `{name}_v12.kdbx`. By default there are three. They are made only in the format v2.
+- **The vault itself** has its version in the file name. Every save makes a new file: after `{name}_v12.kdbx` comes `{name}_v13.kdbx`, and the program goes on with the new one. A shortcut on the desktop still leads to the old file, so open the vault from the start screen of the program. This is only in the format v2. To turn it off: **Settings**, **Saving**, **Version in the file name**. Then every save writes into the same file.
+- **Previous copies** lie next to the vault: `{name}_v12.kdbx`. By default there are three. They are made only in the format v2 and only while **Version in the file name** is on. Turning it off does not delete the copies already made.
 - **A copy on another disk**, a USB drive or a network folder is off by default. Turn it on in **Settings**, **Copy**.
 - If the main file does not open but a previous copy or the file `_format-v1` opens with the same password, the program offers it.
 
@@ -195,7 +196,7 @@ Bug reports and ideas are welcome. Code from others (pull requests) is not accep
 - **Корзина.** Удалённую запись или файл можно вернуть в течение 30 дней. Одноразовые коды в корзину не попадают.
 - **Поиск** по всем папкам и по старым версиям.
 - **Генератор паролей** и **сроки действия**.
-- **Безопасное сохранение.** Новый файл проверяется и только потом заменяет старый. В формате v2 рядом остаются предыдущие копии.
+- **Безопасное сохранение.** Новый файл проверяется и только потом заменяет старый. В формате v2 каждое сохранение создаёт новый файл с номером версии в имени, а рядом остаются предыдущие копии.
 - **Автоматическое закрытие**, если вы не пользуетесь программой.
 - **10 языков, 16 тем, 21 шрифт.**
 
@@ -272,7 +273,8 @@ flowchart TB
 
 #### Где лежат копии
 
-- **Предыдущие копии** — рядом с хранилищем: `{название}_v12.kdbx`. По умолчанию их три. Они создаются только в формате v2.
+- **Само хранилище** — файл с номером версии в имени. Каждое сохранение создаёт новый файл: после `{название}_v12.kdbx` — `{название}_v13.kdbx`, и программа дальше работает с новым. Ярлык на рабочем столе по-прежнему ведёт на старый файл, поэтому открывайте хранилище со стартового экрана программы. Так только в формате v2. Выключить: **«Настройки»**, раздел **«Сохранение»**, **«Версия в имени файла»**. Тогда каждое сохранение пишет в один и тот же файл.
+- **Предыдущие копии** — рядом с хранилищем: `{название}_v12.kdbx`. По умолчанию их три. Они создаются только в формате v2 и только когда включена **«Версия в имени файла»**. Если её выключить, уже созданные копии не удаляются.
 - **Копия на другой диск**, флешку или в сетевую папку по умолчанию выключена. Включить: **«Настройки»**, раздел **«Копия»**.
 - Если основной файл не открывается, а предыдущая копия или файл `_format-v1` открывается тем же паролем, программа предложит его.
 

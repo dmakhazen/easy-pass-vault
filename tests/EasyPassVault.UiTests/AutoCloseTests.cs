@@ -89,7 +89,7 @@ internal static class AutoCloseTests
             return made;
         }
         OtpChange NewCode() { string id = NewId(); return new(id, new(id, "Код " + Secret, "code-" + Secret, OtpKey.Parse("DEMODEMODEMODEMO"))); }
-        void Start(VaultSession vault) { Set("layout", new WindowLayout()); Set("session", vault); Call("EnterWorkspace"); if ((bool)Get("compact")!) Call("SetCompact", false); Quarter(); Arrange(); }
+        void Start(VaultSession vault) { Set("layout", new WindowLayout { VersionInFileName = false }); Set("session", vault); Call("EnterWorkspace"); if ((bool)Get("compact")!) Call("SetCompact", false); Quarter(); Arrange(); }
         // Everything that could show or give back something of the vault: texts, tooltips, names, hidden parts too, and Ctrl+Z in every field.
         void Clean(string where)
         {
@@ -260,7 +260,7 @@ internal static class AutoCloseTests
             Assert(Control<Grid>("Welcome").Visibility == Visibility.Visible && Control<DockPanel>("RecentPasswordRow").Visibility == Visibility.Visible && Control<TextBlock>("RecentName").Text == "demo-damaged.kdbx" && typed.Password == "" && Seen(note) == "Хранилище закрыто: вы не пользовались программой 15 минут" && status.Text == "Хранилище закрыто" && !Warned(), what + ": the start screen: " + Seen());
         }
         // Turned off: nothing happens. Turned on: the warning, the button, the end.
-        Set("layout", new WindowLayout()); OpenDamaged("turned off"); Pass(3 * 24 * 3600.0); Assert(Copies().Length > 0 && !Warned(), "the setting is off, and the screen was closed");
+        Set("layout", new WindowLayout { VersionInFileName = false }); OpenDamaged("turned off"); Pass(3 * 24 * 3600.0); Assert(Copies().Length > 0 && !Warned(), "the setting is off, and the screen was closed");
         Quarter(); Pass(15 * 60 - 31); Assert(!Warned(), "the copies: warned too early"); Pass(1); Capture("8-damaged-warning"); Assert(Warned() && Seen(warning).Contains("Хранилище закроется через 30 с") && Seen(warning).Contains("Не закрывать"), "the copies: the warning: " + Seen(warning));
         Click(Control<Button>("IdleStay")); Assert(!Warned() && Copies().Length > 0 && status.Text == "", "the copies: the button: " + status.Text); Pass(14 * 60); Use("Press"); Pass(14 * 60); Assert(Copies().Length > 0, "the copies: a key is not a use");
         var copies = Copies(); Pass(60); Capture("8-damaged-closed"); ClosedCopies(copies, "the damaged file");
@@ -367,7 +367,7 @@ internal static class AutoCloseTests
             }
         Await((Task)Call("LockVault")!);
         Call("SetLanguage", 0); if ((bool)Get("compact")!) Call("SetCompact", false);
-        Set("layout", new WindowLayout()); Call("CheckIdle"); Set("reportError", before);
+        Set("layout", new WindowLayout { VersionInFileName = false }); Call("CheckIdle"); Set("reportError", before);
         Console.WriteLine("PASS WPF: closing by time (warning, closed, hidden with edits, wrong password, sleep, operations, settings, copies of a damaged file, typed passwords, a text in the import, 10 languages, narrow window)");
     }
 }

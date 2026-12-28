@@ -39,16 +39,16 @@
         "id": "Kode sekali pakai (TOTP) dan impornya dari Google Authenticator: dengan kamera, dari gambar, teks, atau berkas"
       },
       {
-        "ru": "В новом формате рядом с хранилищем остаются предыдущие копии, ещё одну можно записывать на другой диск",
-        "en": "In the new format previous copies stay next to the vault, and one more can be written to another disk",
-        "zh": "在新格式中，先前的副本保留在密码库旁边，还可以将另一份副本写入其他磁盘",
-        "hi": "नए फ़ॉर्मेट में पिछली प्रतियाँ वॉल्ट के पास रहती हैं, एक और प्रति दूसरी डिस्क पर लिखी जा सकती है",
-        "es": "En el nuevo formato, las copias anteriores quedan junto a la bóveda y otra se puede escribir en otro disco",
-        "ar": "في التنسيق الجديد تبقى النسخ السابقة بجانب الخزنة، ويمكن كتابة نسخة أخرى على قرص آخر",
-        "fr": "Dans le nouveau format, les copies précédentes restent à côté du coffre, et une autre peut être écrite sur un autre disque",
-        "bn": "নতুন ফরম্যাটে আগের কপিগুলো ভল্টের পাশে থাকে, আরেকটি কপি অন্য ডিস্কে লেখা যায়",
-        "pt": "No novo formato, as cópias anteriores ficam ao lado do cofre, e outra pode ser gravada em outro disco",
-        "id": "Dalam format baru, salinan sebelumnya tetap ada di samping brankas, satu salinan lagi dapat ditulis ke disk lain"
+        "ru": "В новом формате номер версии добавляется в имя файла, рядом остаются предыдущие копии, ещё одну можно записывать на другой диск",
+        "en": "In the new format the version is added to the file name, previous copies stay next to the vault, and one more can be written to another disk",
+        "zh": "在新格式中，文件名中会加入版本号，先前的副本保留在密码库旁边，还可以将另一份副本写入其他磁盘",
+        "hi": "नए फ़ॉर्मेट में संस्करण नंबर फ़ाइल के नाम में जुड़ता है, पिछली प्रतियाँ वॉल्ट के पास रहती हैं, एक और प्रति दूसरी डिस्क पर लिखी जा सकती है",
+        "es": "En el nuevo formato, el número de versión se añade al nombre del archivo, las copias anteriores quedan junto a la bóveda y otra se puede escribir en otro disco",
+        "ar": "في التنسيق الجديد يُضاف رقم الإصدار إلى اسم الملف، وتبقى النسخ السابقة بجانب الخزنة، ويمكن كتابة نسخة أخرى على قرص آخر",
+        "fr": "Dans le nouveau format, le numéro de version est ajouté au nom du fichier, les copies précédentes restent à côté du coffre, et une autre peut être écrite sur un autre disque",
+        "bn": "নতুন ফরম্যাটে ফাইলের নামে সংস্করণ নম্বর যোগ হয়, আগের কপিগুলো ভল্টের পাশে থাকে, আরেকটি কপি অন্য ডিস্কে লেখা যায়",
+        "pt": "No novo formato, o número da versão é adicionado ao nome do arquivo, as cópias anteriores ficam ao lado do cofre, e outra pode ser gravada em outro disco",
+        "id": "Dalam format baru, nomor versi ditambahkan ke nama berkas, salinan sebelumnya tetap ada di samping brankas, satu salinan lagi dapat ditulis ke disk lain"
       },
       {
         "ru": "Срок действия у записей и у строк текста",

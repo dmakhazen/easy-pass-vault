@@ -10,7 +10,7 @@ internal static class HistoryTests
     public static void Run(Ui ui)
     {
         var kept = ui.Layout;
-        ui.Layout = new WindowLayout { KeepPastFiles = false };
+        ui.Layout = new WindowLayout { KeepPastFiles = false, VersionInFileName = false };
         Groups(ui);
         Mixed(ui);
         ui.Layout = kept;

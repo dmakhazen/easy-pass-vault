@@ -11,7 +11,7 @@ internal static class SearchTests
     public static void Run(Ui ui)
     {
         var kept = ui.Layout;
-        ui.Layout = new WindowLayout { KeepPastFiles = false };
+        ui.Layout = new WindowLayout { KeepPastFiles = false, VersionInFileName = false };
         Words(ui);
         Files(ui);
         Strip(ui);

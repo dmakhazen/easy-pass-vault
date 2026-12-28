@@ -14,7 +14,7 @@ internal static class UndoTests
     {
         var kept = ui.Layout;
         foreach (int seed in new[] { 1, 7 }) UndoStress.Run(ui, seed, 400);
-        ui.Layout = new WindowLayout { KeepPastFiles = false };
+        ui.Layout = new WindowLayout { KeepPastFiles = false, VersionInFileName = false };
         OneField(ui);
         Elsewhere(ui);
         ui.Layout = kept;

@@ -66,7 +66,7 @@ internal static class OtpImportTests
         var vault = TestVault.Create(path, password);
         vault.SaveChanges(new() { Codes = new[] { ("Банк Demo", "demo-user", "BANKDEMOBANKDEMO"), ("Магазин Example", "shop@example.com", "SHOPSHOPSHOPSHOP") }.Select(code => new OtpChange(NewId(), null) is var change
             ? change with { Code = new(change.Id, code.Item1, code.Item2, OtpKey.Parse(code.Item3)) } : change).ToArray() });
-        Set("layout", new WindowLayout()); Set("session", vault);
+        Set("layout", new WindowLayout { VersionInFileName = false }); Set("session", vault);
         string libraries = Path.Combine(root, "camera-libraries");
         Set("cameraLibraries", new CameraLibraryStore(libraries, (_, _) => throw new System.Net.Http.HttpRequestException("no network in tests")));
         Set("otpNow", (Func<DateTimeOffset>)(() => DateTimeOffset.FromUnixTimeSeconds(1_798_000_012)));

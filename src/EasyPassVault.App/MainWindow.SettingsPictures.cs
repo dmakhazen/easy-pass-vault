@@ -243,6 +243,9 @@ public partial class MainWindow
         return Line([.. parts]);
     }
 
+    /// <summary>The next save with previous copies and without: those already made stay, the replaced version does not.</summary>
+    private WrapPanel KeptRow(bool stops) => Line([Chip(V(10), file: true), Chip(V(11), file: true), .. stops ? new UIElement[] { Chip(V(12), ChipKind.Gone, file: true), Chip(V(13), ChipKind.New) } : [Chip(V(12), ChipKind.New)]]);
+
     private StackPanel DiskRow(bool after)
     {
         var rows = new StackPanel();

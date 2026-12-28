@@ -13,10 +13,13 @@ internal static class WindowTests
         string folder = NewFolder("window");
         OffscreenWindow.Use(folder, window =>
         {
+            // With the settings as they come, and with the version not in the name: then the vault stays one file.
+            foreach (bool inName in new[] { true, false })
             foreach (string name in new[] { "0.18-full", "0.27-full", "1.51-full" })
             {
+                window.Set("layout", inName ? new WindowLayout() : new WindowLayout { VersionInFileName = false });
                 var sample = Samples.All.Single(s => s.Name == name);
-                string own = NewFolder("window-" + name), file = Path.Combine(own, "Personal.kdbx"); File.WriteAllBytes(file, sample.Bytes);
+                string own = NewFolder("window-" + name + (inName ? "" : "-plain")), file = Path.Combine(own, "Personal.kdbx"); File.WriteAllBytes(file, sample.Bytes);
                 Check(window.Open(file, Samples.Password), name + " does not open: " + string.Join(" ", window.Errors));
                 bool first = window.Session.CanUpgrade; Check(first == (name != "1.51-full"), name + " is taken for another format"); window.Call("CloseUpdate"); // The question.
                 var before = Contents.Read(window.Session);
@@ -27,15 +30,16 @@ internal static class WindowTests
                 // One letter in one field of each item in turn; the rest of what is shown comes back from the fields as it was.
                 foreach (var item in before.Items) { window.Call("ShowItem", item.Id); window.Type("TitleField", item.Title + "·"); }
                 Check(window.Save(), $"{name}: not saved: " + window.Control<TextBlock>("FailureReason").Text);
-                window.Close();
+                string saved = window.Session.FilePath; window.Close();
                 // A v1 stays one file, as 0.27 saves it.
-                if (first) Check(Directory.GetFiles(own).Length == 1, name + ": a save in v1 left something beside the file: " + Names(own));
-                else Check(sample.Bytes.AsSpan().SequenceEqual(File.ReadAllBytes(Path.Combine(own, $"Personal_v{before.Version}.kdbx"))), name + ": the file from before is not kept");
-                Check(window.Open(file, Samples.Password), name + " does not open after the save");
+                if (first || !inName) Check(saved == file && Directory.GetFiles(own).Length == 1, name + ": the save left something beside the file, or has another name: " + Names(own));
+                else Check(saved == Path.Combine(own, $"Personal_v{before.Version + 1}.kdbx") && Directory.GetFiles(own).Length == 2 && sample.Bytes.AsSpan().SequenceEqual(File.ReadAllBytes(Path.Combine(own, $"Personal_v{before.Version}.kdbx"))), name + ": the file from before is not kept under its number: " + Names(own));
+                Check(window.Open(saved, Samples.Password), name + " does not open after the save");
                 Check(window.Session.CanUpgrade == first, name + ": the format changed by itself"); window.Call("CloseUpdate");
                 None((before with { Version = first ? window.Session.Version : before.Version + 1, Items = [.. before.Items.Select(item => item with { Title = item.Title + "·" })] }).Compare(Contents.Read(window.Session), history: false), name + " after a save in the window");
                 window.Close();
             }
+            window.Set("layout", new WindowLayout());
             Corrected(window);
             Check(window.Errors.Count == 0, string.Join("\n", window.Errors));
             LeftoverTests.InWindow(window);
