@@ -12,6 +12,7 @@ param([switch]$Long, [string]$Only = '', [switch]$Prepare, [int]$Parallel = 0, [
 . "$PSScriptRoot/TestOutput.ps1"
 if ($progressHidden) { throw 'Тесты не запущены: их ход не виден пользователю.' }
 . "$PSScriptRoot/Environment.ps1"
+. "$PSScriptRoot/Progress.ps1"
 
 # ----- What there is -----
 
@@ -236,11 +237,12 @@ try {
     # Most parts work on one processor and wait now and then; the key derivation takes two for a moment.
     $most = if ($Parallel -gt 0) { $Parallel } else { [Math]::Max([Math]::Min($processorCount, 4), [Math]::Floor($processorCount / 1.6)) }
 
-    Write-Host 'Собираю программу и тесты'
+    Start-Clock 'Собираю программу и тесты'
     # Debug builds with the optimizer: the key derivation (Argon2id) is C# code and takes three times as long without it. The files are the same.
     # Not incremental: a build from before may be without the optimizer, and MSBuild does not notice that.
     $build = & $dotnetExe build EasyPassVault.slnx --no-restore --no-incremental -m:1 -v:q -nologo -clp:ErrorsOnly -p:Optimize=true
-    if ($LASTEXITCODE -ne 0) { $build | Write-Host; throw 'Программа или тесты не собрались.' }
+    if ($LASTEXITCODE -ne 0) { Stop-ClockFailed; $build | Write-Host; throw 'Программа или тесты не собрались.' }
+    Stop-Clock
     if ($Long -or $Prepare) { Initialize-FormerVersions }
     if ($Prepare) { Write-Host 'Прежние версии готовы: .artifacts/old-cores'; return }
 

@@ -74,9 +74,18 @@ static ECDsa AskKey(string project)
     try { return ReleaseFiles.OpenKey(path, password); } finally { Array.Clear(password); }
 }
 
+// The one who is asked must see it at once among the rest of the output.
+static void Ask(string what, string question)
+{
+    Console.ForegroundColor = ConsoleColor.Yellow;
+    Console.WriteLine("\n>>> НУЖНЫ ВЫ: " + what);
+    Console.ResetColor();
+    Console.Write(question);
+}
+
 static string AskFolder(string question, string project)
 {
-    Console.Write(question);
+    Ask("введите полный путь к папке и нажмите Enter", question);
     string folder = (Console.ReadLine() ?? "").Trim().Trim('"');
     if (folder.Length == 0 || !Path.IsPathFullyQualified(folder)) throw new ReleaseException("Нужен полный путь к папке, например D:\\Ключи");
     if (ReleaseFiles.IsInside(folder, project)) throw new ReleaseException("Эта папка внутри проекта. Ключ должен лежать в другом месте: так он не попадёт на GitHub.");
@@ -86,7 +95,7 @@ static string AskFolder(string question, string project)
 // Every key press is taken without showing it. Input from a file is only for the checks of this tool.
 static char[] AskPassword(string question)
 {
-    Console.Write(question);
+    Ask("введите пароль и нажмите Enter, на экране он не виден", question);
     if (Console.IsInputRedirected) { Console.WriteLine(); return (Console.ReadLine() ?? "").ToCharArray(); }
     var typed = new List<char>(128);
     while (true)
