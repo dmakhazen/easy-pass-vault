@@ -12,7 +12,7 @@ namespace EasyPassVault.App;
 // vault (IdeaVersions.dc.html). Of a vault only its full path, the time it was opened and its version number are remembered.
 public partial class MainWindow
 {
-    private sealed record RecentRow(string Path, string Name, string Info, string Warning, Brush NameBrush, Brush WarningBrush);
+    private sealed record RecentRow(string Path, string Name, string Info, string Warning, Brush NameBrush, Brush WarningBrush) { public override string ToString() => Join(Name, Info, Warning); }
 
     private static readonly Brush MissingBrush = Paint.TextMissing;
     private static readonly Brush WarningBrush = Paint.WarnInk;
@@ -78,6 +78,7 @@ public partial class MainWindow
         WelcomeRecent.Visibility = hasCard ? Visibility.Visible : Visibility.Collapsed;
         WelcomeOpenButton.Content = T("Открыть другой файл");
         WelcomeCreateButton.Content = T("Создать хранилище");
+        RecentQuestion.Content = MasterPasswordView.Question(T("Насколько надёжен мой пароль?"), _ => AskAboutPassword());
         if (card is null)
         {
             OtherRecentList.ItemsSource = null;

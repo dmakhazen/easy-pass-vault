@@ -10,6 +10,8 @@ public sealed record FolderInfo(string Id, string Name, string? ParentId = null,
     public string ShownColor { get; init; } = FolderLooks.NoColor;
     public string ShownIcon { get; init; } = FolderLooks.OrdinaryIcon;
     public string DisplayName => LeafName ?? Name;
+    /// <summary>What a list without a template of its own shows and a screen reader says.</summary>
+    public override string ToString() => Name;
 }
 
 /// <summary>
@@ -75,6 +77,12 @@ public sealed record VaultItem(string Id, string FolderId, ItemKind Kind, string
     public bool HasContent => Attachments.Count > 0 || Expires is not null ||
         new[] { Title, Login, Password, Site, Text }.Any(s => !string.IsNullOrWhiteSpace(s));
     public string DisplayTitle => string.IsNullOrWhiteSpace(Title) ? Kind == ItemKind.Text ? "Новый файл" : "Новая запись" : Title;
+
+    /// <summary>
+    /// The record would print the password and the whole text. Windows takes that as the name of a row in a list, and any other program
+    /// may read such names; a log or a message must not get it either.
+    /// </summary>
+    public override string ToString() => nameof(VaultItem);
 
     /// <summary>A copy for lists: no password in memory, only the fact that one exists.</summary>
     public VaultItem WithoutPassword() => this with { Password = "", PasswordSet = HasPassword };

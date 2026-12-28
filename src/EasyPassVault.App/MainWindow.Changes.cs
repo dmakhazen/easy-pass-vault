@@ -19,9 +19,9 @@ public partial class MainWindow
     private enum ChangeType { New, Edited, Renamed, Moved, Deleted, Purged }
 
     /// <summary>One edited thing, however many of its fields have changed. The items keep no passwords: they are read on "Show".</summary>
-    private sealed record Change(string Key, string Id, ChangeTarget Target, ChangeType Type, string Title, string Folder, IReadOnlyList<ChangedField> Fields);
+    private sealed record Change(string Key, string Id, ChangeTarget Target, ChangeType Type, string Title, string Folder, IReadOnlyList<ChangedField> Fields) { public override string ToString() => Title; }
     private enum FieldKind { Short, Password, Text, Attachments }
-    private sealed record ChangedField(FieldKind Kind, string Label, string Was = "", string Now = "");
+    private sealed record ChangedField(FieldKind Kind, string Label, string Was = "", string Now = "") { public override string ToString() => Label; }
 
     private const string HiddenPassword = "●●●●●●●●●●";
     private const string Arrow = "\u200E → \u200E"; // Left-to-right marks: next to Arabic words the old value must stay on the left.
@@ -50,6 +50,14 @@ public partial class MainWindow
         factory.SetBinding(ContentControl.ContentProperty, new Binding { Converter = new RowBuilder(build) });
         return factory;
     }
+
+    /// <summary>
+    /// The names of the rows for screen readers and any other program: only what is seen in the row. Without a name Windows takes the
+    /// whole object behind the row, which may hold a password.
+    /// </summary>
+    private static void NameRows(ItemsControl list, Func<object, string> name) =>
+        list.ItemContainerStyle = new Style(list.ItemContainerStyle.TargetType, list.ItemContainerStyle) { Setters = { new Setter(AutomationProperties.NameProperty, new Binding { Converter = new RowBuilder(name) }) } };
+    private static string Spoken(params string[] words) => string.Join(", ", words.Where(text => text.Length > 0));
 
     private sealed class RowBuilder(Func<object, object?> build) : IValueConverter
     {

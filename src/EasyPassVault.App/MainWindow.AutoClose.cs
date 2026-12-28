@@ -41,7 +41,7 @@ public partial class MainWindow
     {
         public bool Any => CodeRow is not null || CodeWindow is not null || FolderName is not null || LineDates is not null || EntryDate is not null || Settings is not null || Import is not null;
     }
-    private sealed record CodeFields(string Title, string Login, string Key) { public bool Any => (Title + Login + Key).Length > 0; }
+    private sealed record CodeFields(string Title, string Login, string Key) { public bool Any => (Title + Login + Key).Length > 0; public override string ToString() => nameof(CodeFields); }
     private sealed record CodeWindow(OtpDialogMode Mode, CodeFields Fields, OtpCode? Code, OtpInput? Found, OtpChoice[] Choices);
 
     private enum UserInput { Move, Press, WarningButton }

@@ -14,6 +14,7 @@ internal static class ThemePairs
         AccentInk | GoodBack | 4.5
         AccentInk | GoodHover | 4.5
         AccentInk | ListBack | 4.5
+        AccentInk | Panel | 4.5
         AccentInk | PanelHead | 4.5
         AccentInk | PanelLow | 4.5
         AccentInk | Popup | 3
@@ -43,6 +44,7 @@ internal static class ThemePairs
         BadInk | GoodBack | 4.5
         BadInk | ListBack | 4.5
         BadInk | MenuHover | 4.5
+        BadInk | Panel | 4.5
         BadInk | PanelHead | 4.5
         BadInk | Popup | 4.5
         BadInk | Surface | 4.5
@@ -181,6 +183,8 @@ internal static class ThemePairs
         FolderViolet | Surface | 3
         GitHubMark | PanelLow | 3
         GoodInk | GoodBack | 4.5
+        GoodInk | Panel | 4.5
+        GoodInk | Surface | 4.5
         LaneDraft | RowHover | 3
         LaneDraft | Surface | 3
         LaneQuiet | FolderSelected | 3
@@ -331,6 +335,7 @@ internal static class ThemePairs
         WarnInk | HitFlash | 4.5
         WarnInk | ListBack | 4.5
         WarnInk | NowBack | 4.5
+        WarnInk | Panel | 4.5
         WarnInk | PanelHead | 4.5
         WarnInk | Popup | 4.5
         WarnInk | RowHover | 4.5

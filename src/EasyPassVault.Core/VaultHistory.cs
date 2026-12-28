@@ -95,6 +95,7 @@ public static class VaultHistory
     internal sealed record Node(PwEntry Source, string Key, string Parent, DateTime SavedAt, bool IsCurrent, bool Known, string? Text)
     {
         public int Number => int.TryParse(Key, NumberStyles.None, CultureInfo.InvariantCulture, out int number) ? number : 0;
+        public override string ToString() => nameof(Node);
     }
 
     // ----- Reading -----

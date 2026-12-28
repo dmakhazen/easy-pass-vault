@@ -29,10 +29,15 @@ public partial class MainWindow
     private bool HistoryOpen => HistoryPage.Visibility == Visibility.Visible;
 
     /// <summary>A row of the tree. Version: null for the edit that is not saved yet.</summary>
-    private sealed record TreeRow(ItemVersion? Version, string Name, string What, string Date, string Hint, IReadOnlyList<(string Text, bool Quiet, bool Yellow)> Labels, VersionLanes Lanes, double Width);
+    private sealed record TreeRow(ItemVersion? Version, string Name, string What, string Date, string Hint, IReadOnlyList<(string Text, bool Quiet, bool Yellow)> Labels, VersionLanes Lanes, double Width)
+    {
+        /// <summary>Only what is seen in the row: the version behind it holds a password.</summary>
+        public override string ToString() => Spoken([Name, What, Date, .. Labels.Select(label => label.Text)]);
+    }
     /// <summary>A row of the history of the vault: one action, or a version saved before there was a journal.</summary>
     private sealed record VaultRow(string Key, int Number, DateTime At, string Id, string Title, string What, JournalEntry? Entry, ItemVersion? Version, ItemVersion? Was, IReadOnlyList<(string Field, string Line)> Hits)
     {
+        public override string ToString() => Title;
         /// <summary>Everything of one save stands together: the number and the date are only in the first row.</summary>
         public bool First { get; init; } = true;
         /// <summary>A thin line above: another save begins.</summary>
@@ -50,6 +55,7 @@ public partial class MainWindow
 
     private void InitHistory()
     {
+        NameRows(HistoryList, value => value is VaultRow row ? Spoken(row.Number > 0 ? VersionName(row.Number) : "", row.Title, row.What, When(row.At), row.More > 0 ? MoreRows(row) : "") : value is TreeRow ? value.ToString()! : "");
         HistoryList.ItemTemplate = new DataTemplate { VisualTree = RowFactory(value => value switch { TreeRow row => BuildTreeRow(row), VaultRow row => BuildVaultRow(row), _ => null }) };
     }
 
@@ -503,7 +509,6 @@ public partial class MainWindow
     private DockPanel BuildTreeRow(TreeRow row)
     {
         var panel = new DockPanel { Height = 30, ToolTip = row.Hint.Length > 0 ? row.Hint : null };
-        AutomationProperties.SetName(panel, string.Join(", ", new[] { row.Name, row.What, row.Date }.Concat(row.Labels.Select(label => label.Text)).Where(text => text.Length > 0)));
         row.Lanes.Width = row.Width;
         // The same drawing element cannot be in two rows when the list builds a row again.
         (VisualTreeHelper.GetParent(row.Lanes) as Panel)?.Children.Remove(row.Lanes);
@@ -885,11 +890,11 @@ public partial class MainWindow
         return block;
     }
 
+    private string MoreRows(VaultRow row) => T("Показать ещё {0}").Replace("{0}", row.More.ToString(UiCulture));
+
     private FrameworkElement BuildVaultRow(VaultRow row)
     {
         var grid = new Grid { Height = 30, Margin = new Thickness(10, 0, 10, 0), ToolTip = row.What + ", " + When(row.At) };
-        string more = row.More > 0 ? T("Показать ещё {0}").Replace("{0}", row.More.ToString(UiCulture)) : "";
-        AutomationProperties.SetName(grid, string.Join(", ", row.Number > 0 ? VersionName(row.Number) : "", row.Title, row.What, When(row.At), more));
         foreach (var width in new[] { new GridLength(52), new GridLength(1, GridUnitType.Star), new GridLength(1, GridUnitType.Star), GridLength.Auto }) grid.ColumnDefinitions.Add(new() { Width = width });
         var hit = row.Hits.Count > 0 ? Marked(row.Hits[0].Line, QuietInk) : new TextBlock { Text = row.What, Foreground = QuietInk, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center };
         var title = Marked(row.Title.Length == 0 ? "—" : row.Title, TextBrush, bold: true);
@@ -899,13 +904,12 @@ public partial class MainWindow
         for (int n = 0; n < cells.Length; n++) { Grid.SetColumn(cells[n], n); grid.Children.Add(cells[n]); }
         if (row is { Line: false, More: 0, Partly: false }) return grid;
         var whole = new StackPanel();
-        AutomationProperties.SetName(whole, AutomationProperties.GetName(grid));
         if (row.Line) whole.Children.Add(new Border { Height = 1, Background = LineBrush, Margin = new Thickness(2, 3, 2, 3) });
         whole.Children.Add(grid);
         if (row.More > 0)
         {
             var open = LinkButton("", () => UnfoldVersion(row.Number));
-            ((TextBlock)open.Content).Text = more;
+            ((TextBlock)open.Content).Text = MoreRows(row);
             open.Margin = new Thickness(62, 2, 10, 6);
             whole.Children.Add(open);
         }

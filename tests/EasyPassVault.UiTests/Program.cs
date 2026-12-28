@@ -212,7 +212,7 @@ internal static class Program
             (string Name, Action Run)[] parts =
             [
                 ("restore", () => RestoreTests.Run(ui)), ("undo", () => UndoTests.Run(ui)), ("fixes", () => FixesTests.Run(ui)), ("search", () => SearchTests.Run(ui)),
-                ("passwords", () => PasswordTests.Run(ui)), ("versions", () => HistoryTests.Run(ui)), ("seams-old", () => SeamTests.Run(ui)),
+                ("passwords", () => { PasswordTests.Run(ui); new MasterPasswordTests(window, view, Own("master-password"), password).Run(); }), ("versions", () => HistoryTests.Run(ui)), ("seams-old", () => SeamTests.Run(ui)),
                 ("start", () => StartTests.Run(window, view, Own("start"))),
                 ("update", () => UpdateUiTests.Run(window, view, Own("update"))),
                 ("folders", () => FolderLookTests.Run(window, view, Own("folders"))),
@@ -1944,7 +1944,8 @@ internal static class Program
             {
                 string otpVault = Path.Combine(root, "synthetic-otp.kdbx");
                 using var otpSession = TestVault.Create(otpVault, password);
-                const string otpKey = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ";
+                const string otpKey = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ"; // One key is added once, so what is added below has keys of its own.
+                const string cloudKey = "MFRGGZDFMZTWQ2LKNNWG23TPOBYXE43U", linkKey = "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP", gameKey = "KRSXG5DLMV4TCMRTGQ2TMNZYHEYDCMRT";
                 string NewId() => Convert.ToHexString(System.Security.Cryptography.RandomNumberGenerator.GetBytes(16));
                 OtpCode Demo(string title, string login) => new(NewId(), title, login, OtpKey.Parse(otpKey));
                 var clock = DateTimeOffset.FromUnixTimeSeconds(1111111109 - 1111111109 % 30 + 12); // 18 seconds are left.
@@ -1985,7 +1986,7 @@ internal static class Program
                 Click(Control<Button>("OtpAddButton"));
                 addKey.Text = "otpauth://hotp/Example:demo?secret=" + otpKey + "&counter=1";
                 Assert(addError.Text.Contains("HOTP") && !addError.Text.Contains(otpKey), "A counter link gave no explanation");
-                addKey.Text = "otpauth://totp/Cloud:team@example.net?secret=" + otpKey + "&issuer=%D0%9E%D0%B1%D0%BB%D0%B0%D0%BA%D0%BE%20Test&digits=8&period=60&algorithm=SHA1";
+                addKey.Text = "otpauth://totp/Cloud:team@example.net?secret=" + cloudKey + "&issuer=%D0%9E%D0%B1%D0%BB%D0%B0%D0%BA%D0%BE%20Test&digits=8&period=60&algorithm=SHA1";
                 Assert(addTitle.Text == "Облако Test" && addLogin.Text == "team@example.net" && addError.Text == "", "A link did not fill the fields");
                 Capture("otp-add-link");
                 Assert(Control<TextBlock>("OtpHeaderLeft").Text == "18 с", "The timer in the header stands still");
@@ -2086,7 +2087,7 @@ internal static class Program
                 Assert(caption.Text == "Ключ: Облако Test" && !keyText.Text.Any(char.IsLetterOrDigit) && Control<Border>("OtpDialogWarning").Visibility == Visibility.Visible, "The key is not hidden behind a warning");
                 Capture("otp-key-hidden");
                 Click(Control<Button>("OtpDialogSecond"));
-                Assert(keyText.Text.Replace(" ", "") == otpKey && Control<TextBlock>("OtpDialogSettings").Text == "SHA-1 · цифр: 8 · период: 60 с", "The key or its settings are not shown");
+                Assert(keyText.Text.Replace(" ", "") == cloudKey && Control<TextBlock>("OtpDialogSettings").Text == "SHA-1 · цифр: 8 · период: 60 с", "The key or its settings are not shown");
                 Click(Control<Button>("OtpDialogSecond")); Assert(!keyText.Text.Any(char.IsLetterOrDigit), "The key was not hidden again");
                 Click(Control<Button>("OtpDialogMain")); Assert(otpOverlay.Visibility == Visibility.Collapsed && keyText.Text == "", "Closing left the key");
 
@@ -2107,7 +2108,7 @@ internal static class Program
 
                 // A picture with a QR code: pages of websites drawn in memory, from which the code is read and shown before adding.
                 {
-                    string Link(string site, string login) => $"otpauth://totp/{Uri.EscapeDataString(site)}:{login}?secret={otpKey}&issuer={Uri.EscapeDataString(site)}&algorithm=SHA1&digits=6&period=30";
+                    string Link(string site, string login) => $"otpauth://totp/{Uri.EscapeDataString(site)}:{login}?secret={linkKey}&issuer={Uri.EscapeDataString(site)}&algorithm=SHA1&digits=6&period=30";
                     BitmapSource CodeImage(string text, bool inverted)
                     {
                         var bits = new ZXing.QrCode.QRCodeWriter().encode(text, ZXing.BarcodeFormat.QR_CODE, 0, 0,
@@ -2186,7 +2187,7 @@ internal static class Program
                     Paste("a page");
                     var foundCode = Control<TextBlock>("OtpFoundCode");
                     Assert(otpOverlay.Visibility == Visibility.Visible && caption.Text == "Код найден" && Control<Border>("OtpFoundBox").Visibility == Visibility.Visible &&
-                        foundCode.Text == OtpCode.Group(At(mail, 0)) && Control<StackPanel>("OtpDialogFields").Visibility == Visibility.Collapsed && !Control<Button>("SaveButton").IsEnabled,
+                        foundCode.Text == OtpCode.Group(At(mail with { Key = OtpKey.Parse(linkKey) }, 0)) && Control<StackPanel>("OtpDialogFields").Visibility == Visibility.Collapsed && !Control<Button>("SaveButton").IsEnabled,
                         "The code from the picture is not shown before adding: " + caption.Text + " " + foundCode.Text);
                     Capture("otp-found");
                     Click(Control<Button>("OtpDialogSecond"));
@@ -2205,7 +2206,7 @@ internal static class Program
                     Click(Control<Button>("OtpDialogSecond"));
 
                     // A link without a name: the name is asked for.
-                    onClipboard = Page(1000, 700, 1, false, ($"otpauth://totp/demo?secret={otpKey}", 400, 250, 160, false));
+                    onClipboard = Page(1000, 700, 1, false, ($"otpauth://totp/demo?secret={linkKey}", 400, 250, 160, false));
                     Paste("a code without a name");
                     Assert(Control<StackPanel>("OtpDialogFields").Visibility == Visibility.Visible, "The missing name is not asked for");
                     Click(Control<Button>("OtpDialogMain"));
@@ -2276,7 +2277,7 @@ internal static class Program
                 Capture("otp-compact-found");
                 Click(Control<Button>("OtpDialogSecond")); Click(Control<Button>("OtpPlusButton"));
                 Control<TextBox>("OtpDialogTitle").Text = "Игры Example";
-                Control<TextBox>("OtpDialogKey").Text = otpKey; Click(Control<Button>("OtpDialogMain"));
+                Control<TextBox>("OtpDialogKey").Text = gameKey; Click(Control<Button>("OtpDialogMain"));
                 Assert(otpOverlay.Visibility == Visibility.Collapsed && otpList.Items.Count == 8 && Control<TextBox>("OtpDialogKey").Text == "" && saveState.Text.StartsWith("Есть правки"), "The dialog did not add the code");
                 Menu("Игры Example", "OtpMenuDelete"); Click(Control<Button>("OtpDialogMain"));
                 Assert(otpList.Items.Count == 7 && !Control<Button>("SaveButton").IsEnabled, "Deleting a code that was never saved left an edit");

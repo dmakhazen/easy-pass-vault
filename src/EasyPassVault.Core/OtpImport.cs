@@ -18,7 +18,7 @@ public enum OtpImportState { New, Known, BadKey, Unsupported }
 /// <summary>A code in the list of the import window. Only a new one can be added.</summary>
 /// <param name="Title">Empty when the other program has no name for the code.</param>
 /// <param name="Key">Null when the key is damaged.</param>
-public sealed record OtpImportCode(string Title, string Login, OtpKey? Key, OtpImportState State, int Digits, int Period, OtpAlgorithm Algorithm);
+public sealed record OtpImportCode(string Title, string Login, OtpKey? Key, OtpImportState State, int Digits, int Period, OtpAlgorithm Algorithm) { public override string ToString() => nameof(OtpImportCode); }
 
 /// <summary>What was found in a text, a file or the QR codes of a picture.</summary>
 public sealed record OtpImportFindings(IReadOnlyList<OtpImportEntry> Entries, IReadOnlyList<OtpMigrationPart> Parts)

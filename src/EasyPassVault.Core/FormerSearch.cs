@@ -7,7 +7,11 @@ namespace EasyPassVault.Core;
 /// <param name="Key">The key of the version, as in <see cref="ItemVersion"/>.</param>
 /// <param name="Field">Where the query is: t title, l login, u site, n note or text, a the name of an attachment; the first of them in this order.</param>
 /// <param name="Line">The line with the query; for attachments their names, also of those that were too large to stay in the history.</param>
-public sealed record FormerFind(string Id, string Key, int Number, DateTime SavedAt, char Field, string Line);
+public sealed record FormerFind(string Id, string Key, int Number, DateTime SavedAt, char Field, string Line)
+{
+    /// <summary>Not the line with the text of the user.</summary>
+    public override string ToString() => nameof(FormerFind);
+}
 
 /// <summary>
 /// The search through former versions, by the same fields and rules as the list: never through passwords. The texts are put
@@ -16,7 +20,7 @@ public sealed record FormerFind(string Id, string Key, int Number, DateTime Save
 /// </summary>
 public sealed class FormerSearch
 {
-    private readonly record struct Version(string Key, int Number, DateTime SavedAt, string Title, string Login, string Site, string Text, string[] Files);
+    private readonly record struct Version(string Key, int Number, DateTime SavedAt, string Title, string Login, string Site, string Text, string[] Files) { public override string ToString() => nameof(Version); }
 
     private sealed class Source(PwEntry entry)
     {

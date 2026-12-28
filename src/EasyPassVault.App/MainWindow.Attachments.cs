@@ -13,7 +13,7 @@ namespace EasyPassVault.App;
 public partial class MainWindow
 {
     private sealed record AttachmentRow(VaultAttachment Attachment, string Badge, string Name, string Info, Brush Tint, Brush Ink,
-        Visibility PreviewVisibility, Thickness Separator, TextQuery Query);
+        Visibility PreviewVisibility, Thickness Separator, TextQuery Query) { public override string ToString() => Name + ", " + Info; }
 
     private static readonly Brush[] AttachmentTints = [Paint.Badge1, Paint.Badge2, Paint.Badge3];
 
@@ -226,6 +226,7 @@ public partial class MainWindow
         // Decoding and formatting run off the UI thread; the window itself is made here.
         TextPreviewResult? result = null;
         if (!await Run(T("Открываю…"), () => result = TextPreview.Build(attachment.Content.ReadBytes(), kind == PreviewKind.Json))) return;
+        Status.Text = T("Хранилище открыто"); // The window may stay open for long, and "Opening…" is over.
         ShowAttachmentWindow(CreateTextPreview(attachment.Name, result!));
     }
 

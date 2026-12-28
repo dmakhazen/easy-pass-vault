@@ -251,6 +251,7 @@
           <local:FitText Margin="14,0" VerticalAlignment="Center" IsHitTestVisible="False"><TextBlock x:Name="RecentPasswordHint" Text="{DynamicResource Ui.131}" Foreground="{StaticResource Secondary}" TextTrimming="CharacterEllipsis"/></local:FitText>
          </Grid>
         </DockPanel>
+        <ContentControl x:Name="RecentQuestion" Focusable="False" Visibility="{Binding Visibility, ElementName=RecentPasswordRow}"/>
         <Button x:Name="RecentRemoveButton" Content="{DynamicResource Ui.136}" HorizontalAlignment="Left" Margin="0,10,0,0" Padding="12,6"
                 Click="RecentRemoveClick" Visibility="Collapsed"/>
        </StackPanel>
@@ -1239,7 +1240,7 @@
      <ItemsControl x:Name="OtpChoiceList" Margin="0,10,0,0" Focusable="False">
       <ItemsControl.ItemTemplate>
        <DataTemplate>
-        <Button Click="OtpChoiceClick" HorizontalContentAlignment="Left" Background="{x:Static local:Paint.ControlPlain}" Padding="12,9" Margin="0,0,0,6" AutomationProperties.Name="{Binding Name}">
+        <Button Click="OtpChoiceClick" IsEnabled="{Binding IsNew}" HorizontalContentAlignment="Left" Background="{x:Static local:Paint.ControlPlain}" Padding="12,9" Margin="0,0,0,6" AutomationProperties.Name="{Binding Name}">
          <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
         </Button>
        </DataTemplate>

@@ -10,7 +10,7 @@ public enum PreviewKind { None, Image, Json, Text }
 public enum TextPreviewWarning { None, InvalidJson, NotUtf8 }
 
 /// <summary>What the text preview shows: the text, and why it may differ from what the user expects.</summary>
-public sealed record TextPreviewResult(string Text, bool Formatted, TextPreviewWarning Warning, long? ErrorLine = null);
+public sealed record TextPreviewResult(string Text, bool Formatted, TextPreviewWarning Warning, long? ErrorLine = null) { public override string ToString() => nameof(TextPreviewResult); }
 
 /// <summary>
 /// Text and JSON attachments shown read-only from memory. Nothing is written anywhere; the attachment itself is

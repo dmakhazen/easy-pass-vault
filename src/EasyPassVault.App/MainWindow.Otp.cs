@@ -298,6 +298,7 @@ public partial class MainWindow
             title = string.IsNullOrWhiteSpace(title) ? input.Title : title.Trim();
             login = string.IsNullOrWhiteSpace(login) ? input.Login : login.Trim();
             if (title.Length == 0) throw new VaultException("Напишите название сайта");
+            if (KnownCode(input.Key) is { } known) return TellKnown(known);
             added = new(Convert.ToHexString(RandomNumberGenerator.GetBytes(16)), title, login, input.Key, input.Digits, input.Period, input.Algorithm);
         }
         catch (VaultException ex) { return TranslateError(ex.Message); }
@@ -311,6 +312,10 @@ public partial class MainWindow
             (OtpList.ItemContainerGenerator.ContainerFromItem(row) as FrameworkElement)?.BringIntoView());
         return null;
     }
+
+    /// <summary>The code with the same key, saved or not saved yet; its name and settings do not matter. One that is deleted does not count.</summary>
+    private OtpCode? KnownCode(OtpKey key) => session is { } vault ? CurrentCodes(vault).FirstOrDefault(code => code.Key?.Matches(key) == true) : null;
+    private string TellKnown(OtpCode known) => T("Этот код уже есть: «{0}». Второй раз он не добавлен").Replace("{0}", known.Title + (known.Login.Length == 0 ? "" : $" ({known.Login})"));
 
     private void CodesEdited(VaultSession vault, string status)
     {

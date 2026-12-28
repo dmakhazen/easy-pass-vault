@@ -10,7 +10,7 @@ using EasyPassVault.Core;
 namespace EasyPassVault.App;
 
 /// <summary>A line of the list that is not an item: "Found · 2", "In former versions · 3".</summary>
-internal sealed record ListHeader(string Text, bool Old);
+internal sealed record ListHeader(string Text, bool Old) { public override string ToString() => Text; }
 
 /// <summary>A row of "In former versions": the item as it is now and the version that has the query.</summary>
 internal sealed record OldFind(VaultItem Item, FormerFind Found);
@@ -49,6 +49,13 @@ public partial class MainWindow
 
     private void InitFound()
     {
+        var words = (ItemTitleConverter)Resources["ItemTitleConverter"];
+        NameRows(ItemList, value => value switch
+        {
+            // As the row shows it: the title, the second line, the found attachment, the date that is near.
+            VaultItem item => Spoken([.. new[] { null, "sub", "file", "expiry" }.Select(part => (string)words.Convert(item, typeof(string), part!, UiCulture)!)]),
+            OldFind find => OldRowName(find), ListHeader header => header.Text, _ => ""
+        });
         ItemList.ItemTemplateSelector = new RowTemplates((DataTemplate)ItemList.Resources["ItemRow"],
             new DataTemplate { VisualTree = RowFactory(value => value switch { ListHeader header => BuildHeader(header), OldFind find => BuildOldRow(find), _ => null }) });
         ItemList.AddHandler(ScrollViewer.ScrollChangedEvent, new ScrollChangedEventHandler((_, _) => PinOldHeader()));
@@ -239,9 +246,11 @@ public partial class MainWindow
             Child = new TextBlock { Text = version, FontSize = 12, Foreground = WarningBrush } };
         Grid.SetColumn(pill, 2);
         row.Children.Add(pill);
-        AutomationProperties.SetName(row, Join(title, T("Старая версия {0} от {1}.").Replace("{0}", version).Replace("{1}", DateOf(find)), (where.Length > 0 ? where + ": " : "") + find.Found.Line));
         return row;
     }
+
+    /// <summary>The line itself is seen in the row, but it may be of a text, so only its place is said.</summary>
+    private string OldRowName(OldFind find) => Join(TitleOf(find.Item), T("Старая версия {0} от {1}.").Replace("{0}", KeyName(find.Found.Key)).Replace("{1}", DateOf(find)), FieldLabel(find));
 
     /// <summary>"login", "title"; empty for the text of a file, where the line says it all.</summary>
     private string FieldLabel(OldFind find) => find.Found.Field == 'n' && find.Item.Kind == ItemKind.Text ? "" : FieldName(find.Found.Field, file: false).ToLower(UiCulture);

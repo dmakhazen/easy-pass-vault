@@ -47,17 +47,7 @@ internal sealed class GeneratorWindow : Window
         Width = 460; SizeToContent = SizeToContent.Height; ResizeMode = ResizeMode.NoResize;
         WindowStartupLocation = WindowStartupLocation.CenterOwner; ShowInTaskbar = false;
         Background = Paint.Surface; UiFonts.Follow(this); FontSize = 14; Foreground = Paint.Text;
-        // Check boxes and the slider take the theme's accent (the Windows accent color): use the app's green instead.
-        var accent = Paint.Accent.Color;
-        foreach (string key in new[] { "SystemAccentColor", "SystemAccentColorLight1", "SystemAccentColorLight2", "SystemAccentColorLight3",
-            "SystemAccentColorDark1", "SystemAccentColorDark2", "SystemAccentColorDark3" })
-            Resources[key] = accent;
-        foreach (string key in new[] { "AccentFillColorDefaultBrush", "AccentFillColorSecondaryBrush", "AccentFillColorTertiaryBrush",
-            "AccentControlElevationBorderBrush", "SliderThumbBackgroundPointerOver", "SliderTrackValueFill", "SliderTrackValueFillPointerOver",
-            "SliderTrackValueFillPressed", "SliderThumbBackground", "SliderThumbBackgroundPressed",
-            "CheckBoxCheckBackgroundFillChecked", "CheckBoxCheckBackgroundFillCheckedPointerOver", "CheckBoxCheckBackgroundFillCheckedPressed",
-            "CheckBoxCheckBackgroundStrokeChecked", "CheckBoxCheckBackgroundStrokeCheckedPointerOver", "CheckBoxCheckBackgroundStrokeCheckedPressed" })
-            Resources[key] = Paint.Accent;
+        UseAccent(Resources);
 
         var panel = new StackPanel { Margin = new Thickness(18) };
 
@@ -144,6 +134,21 @@ internal sealed class GeneratorWindow : Window
         loading = false;
         OptionsChanged();
         Closed += (_, _) => { Password = ""; passwordText.Text = ""; };
+    }
+
+    /// <summary>Check boxes and the slider take the theme's accent (the Windows accent color): they use the app's green instead.</summary>
+    internal static void UseAccent(ResourceDictionary resources)
+    {
+        var accent = Paint.Accent.Color;
+        foreach (string key in new[] { "SystemAccentColor", "SystemAccentColorLight1", "SystemAccentColorLight2", "SystemAccentColorLight3",
+            "SystemAccentColorDark1", "SystemAccentColorDark2", "SystemAccentColorDark3" })
+            resources[key] = accent;
+        foreach (string key in new[] { "AccentFillColorDefaultBrush", "AccentFillColorSecondaryBrush", "AccentFillColorTertiaryBrush",
+            "AccentControlElevationBorderBrush", "SliderThumbBackgroundPointerOver", "SliderTrackValueFill", "SliderTrackValueFillPointerOver",
+            "SliderTrackValueFillPressed", "SliderThumbBackground", "SliderThumbBackgroundPressed",
+            "CheckBoxCheckBackgroundFillChecked", "CheckBoxCheckBackgroundFillCheckedPointerOver", "CheckBoxCheckBackgroundFillCheckedPressed",
+            "CheckBoxCheckBackgroundStrokeChecked", "CheckBoxCheckBackgroundStrokeCheckedPointerOver", "CheckBoxCheckBackgroundStrokeCheckedPressed" })
+            resources[key] = Paint.Accent;
     }
 
     internal Button ApplyButton => apply;

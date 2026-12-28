@@ -44,7 +44,7 @@ internal sealed class TextMarkupView
     private int currentHit = -1;
     private bool scheduled;
 
-    private sealed record Mark(MarkupKind Kind, Rect Line, double TextLeft, bool Active, string Text, int TextStart);
+    private sealed record Mark(MarkupKind Kind, Rect Line, double TextLeft, bool Active, string Text, int TextStart) { public override string ToString() => nameof(Mark); }
 
     /// <summary>A date at the end of a line, drawn as a small label over its text "[до 10.01.2027]".</summary>
     private sealed record Label(ExpiryMark Mark, Rect Area, Brush Back, FormattedText Text, IReadOnlyList<Rect> Covers);

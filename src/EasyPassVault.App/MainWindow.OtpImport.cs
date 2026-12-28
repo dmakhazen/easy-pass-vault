@@ -114,7 +114,7 @@ public partial class MainWindow
     }
 
     /// <summary>What was read and not saved or typed and not read, for a vault that is put aside. The camera and the libraries are not kept.</summary>
-    private sealed record ImportForm(OtpImportList List, OtpImportCode[] LeftOut, OtpMigrationProgress Progress, ImportWay Way, string? File, bool Pasted, bool DeleteLibraries, string Text);
+    private sealed record ImportForm(OtpImportList List, OtpImportCode[] LeftOut, OtpMigrationProgress Progress, ImportWay Way, string? File, bool Pasted, bool DeleteLibraries, string Text) { public override string ToString() => nameof(ImportForm); }
 
     private ImportForm? TakeImportForm() => ImportWaits ? new(importList!, [.. importLeftOut], importProgress, importWay, importFile, importPasted, importDeleteLibraries, importText) : null;
 

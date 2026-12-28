@@ -97,13 +97,13 @@ internal sealed class PopupTests(Window window, FrameworkElement view, string ro
         var preview = TextPreview.Build(Encoding.UTF8.GetBytes("{ \"name\": \"demo\", }"), json: true);
         Own("preview", (Window)Call("CreateTextPreview", "demo.json", preview)!, 744);
         // The window that asks for a password has an owner, which must have been shown; here it is made without one.
-        Own("prompt", Prompt(assembly, T), 434);
+        Own("prompt", Prompt(assembly, T), 872);
     }
 
-    private static Window Prompt(Assembly assembly, Func<string, string> T)
+    private Window Prompt(Assembly assembly, Func<string, string> T)
     {
         var constructor = assembly.GetType("EasyPassVault.App.PromptWindow")!.GetConstructors().Single();
-        return (Window)constructor.Invoke([null, T("Создать хранилище"), T("Главный пароль"), T, true, true, ""]);
+        return (Window)constructor.Invoke([null, T("Создать хранилище"), T("Главный пароль"), T, true, true, "", Call("get_PasswordWords"), null]);
     }
 
     private void Own(string name, Window own, double width)

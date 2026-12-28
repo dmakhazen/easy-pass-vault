@@ -1,7 +1,7 @@
 namespace EasyPassVault.Core;
 
 /// <summary>A line of the old or the new text with its number, counted from 1.</summary>
-public readonly record struct DiffLine(int Number, string Text);
+public readonly record struct DiffLine(int Number, string Text) { public override string ToString() => nameof(DiffLine); }
 
 /// <summary>One changed place: the lines that were there and the lines that are there now.</summary>
 public sealed record DiffPlace(IReadOnlyList<DiffLine> Was, IReadOnlyList<DiffLine> Now);

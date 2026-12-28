@@ -19,6 +19,7 @@ internal sealed class OtpRow(OtpCode code, Func<string, string> translate, Cultu
     public string Login => code.Login;
     public string LoginSuffix => code.Login.Length == 0 ? "" : $" ({code.Login})";
     public bool IsReadable => code.Key is not null;
+    public override string ToString() => Title + LoginSuffix;
     public string? Hint => IsReadable ? null : translate("Ключ этого кода не удалось прочитать");
     public string CopyCurrentName => translate("Скопировать текущий код") + ": " + code.Title;
     public string CopyNextName => translate("Скопировать следующий код") + ": " + code.Title;

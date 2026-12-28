@@ -57,7 +57,7 @@ public static class Paint
         WarnBack = Own(), WarnLine = Own(), WarnHover = Own(), WarnFieldBack = Own(), WarnFound = Own(), WarnMark = Own(), OnWarnMark = Own(),
         ChangedLine = Own(), WarnBadge = Own(), OnWarnBadge = Own(), WarnDetail = Own(), BadInk = Own(), BadBack = Own(), BadLine = Own(),
         BadLineStrong = Own(), GoneDash = Own(), BadFill = Own(), OnBadFill = Own(), LateInk = Own(), Alarm = Own(), AlarmInk = Own(), StrengthWeak = Own(),
-        StrengthMedium = Own(), StrengthTrack = Own(), SpaceTrack = Own();
+        StrengthLow = Own(), StrengthMedium = Own(), StrengthGood = Own(), StrengthTrack = Own(), SpaceTrack = Own();
 
     // ----- Comparison of versions -----
 

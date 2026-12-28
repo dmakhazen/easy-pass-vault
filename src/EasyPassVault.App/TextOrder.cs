@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Documents;
 using System.Windows.Media;
 
 namespace EasyPassVault.App;
@@ -37,9 +38,13 @@ internal static class TextOrder
         for (int i = 0, count = VisualTreeHelper.GetChildrenCount(parent); i < count; i++) Walk(VisualTreeHelper.GetChild(parent, i));
     }
 
-    private static void Look(TextBlock block)
+    /// <summary>A text put together from parts before its first layout, for example with a bold word, is not told by <see cref="TextBlock.Text"/>.</summary>
+    private static string WordsOf(TextBlock block) => block.Text is { Length: > 0 } text ? text
+        : LogicalTreeHelper.GetChildren(block).GetEnumerator().MoveNext() ? new TextRange(block.ContentStart, block.ContentEnd).Text : "";
+
+    internal static void Look(TextBlock block)
     {
-        bool turned = (bool)block.GetValue(TurnedProperty), wanted = rightToLeft && block.Text.Any(letter => letter is >= '\u0600' and <= '\u06FF');
+        bool turned = (bool)block.GetValue(TurnedProperty), wanted = rightToLeft && WordsOf(block).Any(letter => letter is >= '\u0600' and <= '\u06FF');
         if (wanted == turned) return;
         if (!turned && block.ReadLocalValue(FrameworkElement.FlowDirectionProperty) != DependencyProperty.UnsetValue) return; // Codes and keys have a direction of their own.
         block.SetValue(TurnedProperty, wanted);

@@ -124,8 +124,8 @@ public partial class MainWindow
         else
         {
             OpenOtpDialog(OtpDialogMode.Choose, null);
-            OtpChoiceList.ItemsSource = findings.Codes.Select(code => new OtpChoice(code,
-                (code.Title.Length == 0 ? T("Название") + ": —" : code.Title) + (code.Login.Length == 0 ? "" : $" ({code.Login})"))).ToArray();
+            OtpChoiceList.ItemsSource = findings.Codes.Select(code => (Code: code, New: KnownCode(code.Key) is null)).Select(found => new OtpChoice(found.Code,
+                (found.Code.Title.Length == 0 ? T("Название") + ": —" : found.Code.Title) + (found.Code.Login.Length == 0 ? "" : $" ({found.Code.Login})") + (found.New ? "" : " · " + T("Уже есть")), found.New)).ToArray();
             ShowOtpChoices((OtpChoice[])OtpChoiceList.ItemsSource);
         }
     }
@@ -136,7 +136,7 @@ public partial class MainWindow
         OtpDialogText.Text = T("Найдено кодов: {0}. Какой добавить?").Replace("{0}", choices.Length.ToString(UiCulture));
     }
 
-    private sealed record OtpChoice(OtpInput Input, string Name);
+    private sealed record OtpChoice(OtpInput Input, string Name, bool IsNew) { public override string ToString() => Name; }
 
     private void OtpChoiceClick(object sender, RoutedEventArgs e)
     {
@@ -157,6 +157,15 @@ public partial class MainWindow
         OtpDialogTitle.Text = input.Title;
         OtpDialogLogin.Text = input.Login;
         UpdateOtpClock();
+        if (KnownCode(input.Key) is { } known)
+        {
+            OtpDialogError.Text = TellKnown(known);
+            OtpDialogError.Visibility = Visibility.Visible;
+            OtpDialogFields.Visibility = OtpDialogMain.Visibility = OtpFoundHint.Visibility = OtpDialogReminder.Visibility = Visibility.Collapsed;
+            OtpDialogSecond.Content = T("Закрыть");
+            OtpDialogSecond.Focus();
+            return;
+        }
         if (input.Title.Length == 0) OtpDialogTitle.Focus(); else OtpDialogMain.Focus();
     }
 }

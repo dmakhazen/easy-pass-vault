@@ -94,6 +94,8 @@ public sealed record OtpCode(string Id, string Title, string Login, OtpKey? Key,
 {
     public const int DefaultDigits = 6, DefaultPeriod = 30;
 
+    public override string ToString() => nameof(OtpCode);
+
     internal static bool IsSupported(int digits, int period) => digits is >= 6 and <= 8 && period is >= 5 and <= 3600;
 
     /// <summary>The number of the period the moment belongs to: the counter of RFC 6238.</summary>
@@ -137,6 +139,8 @@ public static class OtpGenerator
 public sealed record OtpInput(string Title, string Login, OtpKey Key, int Digits, int Period, OtpAlgorithm Algorithm)
 {
     private const string Scheme = "otpauth://";
+
+    public override string ToString() => nameof(OtpInput);
 
     public static bool IsLink(string text) => text.TrimStart().StartsWith("otpauth", StringComparison.OrdinalIgnoreCase) && text.Contains(':');
 

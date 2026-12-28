@@ -19,6 +19,7 @@ A free vault for passwords and texts on Windows x64. Everything lies in one encr
 - **Trash.** A deleted entry or file can be restored for 30 days. One-time codes do not go to the trash.
 - **Search** in all folders and in old versions.
 - **Password generator** and **expiry dates**.
+- **Hints about the master password** when you create a vault: how strong it is and how long it would take to guess it.
 - **Safe save.** The new file is checked before it takes the place of the old one. In the format v2 every save makes a new file with the version in its name, and previous copies stay next to it.
 - **Closing by itself** when you do not use the program.
 - **10 languages, 16 themes, 21 fonts.**
@@ -29,7 +30,7 @@ A free vault for passwords and texts on Windows x64. Everything lies in one encr
 2. Extract the whole archive into a folder where you can write files, for example in Documents.
 3. Run `easy-pass-vault.exe`. Nothing is installed into Windows.
 4. Choose the language on the start screen. The first start is in English.
-5. Press **Create vault** and choose a master password of at least 12 characters.
+5. Press **Create vault** and choose a master password. The program tells how strong it is; 12 characters or more are better.
 
 **A forgotten master password cannot be recovered.** Nobody has a second key, the author neither.
 
@@ -196,6 +197,7 @@ Bug reports and ideas are welcome. Code from others (pull requests) is not accep
 - **Корзина.** Удалённую запись или файл можно вернуть в течение 30 дней. Одноразовые коды в корзину не попадают.
 - **Поиск** по всем папкам и по старым версиям.
 - **Генератор паролей** и **сроки действия**.
+- **Подсказки о главном пароле** при создании хранилища: насколько он надёжен и сколько времени займёт подбор.
 - **Безопасное сохранение.** Новый файл проверяется и только потом заменяет старый. В формате v2 каждое сохранение создаёт новый файл с номером версии в имени, а рядом остаются предыдущие копии.
 - **Автоматическое закрытие**, если вы не пользуетесь программой.
 - **10 языков, 16 тем, 21 шрифт.**
@@ -206,7 +208,7 @@ Bug reports and ideas are welcome. Code from others (pull requests) is not accep
 2. Распакуйте весь архив в папку, в которую можно записывать файлы, например в «Документы».
 3. Запустите `easy-pass-vault.exe`. В Windows ничего не устанавливается.
 4. На стартовом экране выберите **Русский**: в первый раз программа открывается на английском.
-5. Нажмите **«Создать хранилище»** и придумайте главный пароль не короче 12 символов.
+5. Нажмите **«Создать хранилище»** и придумайте главный пароль. Программа подскажет, насколько он надёжен; лучше от 12 символов.
 
 **Забытый главный пароль восстановить нельзя.** Второго ключа нет ни у кого, у автора тоже.
 

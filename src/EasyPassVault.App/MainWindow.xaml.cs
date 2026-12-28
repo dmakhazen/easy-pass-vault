@@ -3,6 +3,7 @@ using System.Globalization;
 using System.IO;
 using System.Security.Cryptography;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
@@ -22,7 +23,7 @@ public partial class MainWindow : Window
     /// <param name="Count">The items in the folder; during a search the present ones found there, empty when there are none.</param>
     /// <param name="IsOpen">A search is on and the open item, or its former version, lies here.</param>
     /// <param name="IsDimmed">A search is on and nothing in the folder has the query now.</param>
-    private sealed record FolderHeader(string Name, string Count, double Indent, bool IsOpen = false, bool IsDimmed = false, string Icon = FolderLooks.OrdinaryIcon, string Color = FolderLooks.NoColor);
+    private sealed record FolderHeader(string Name, string Count, double Indent, bool IsOpen = false, bool IsDimmed = false, string Icon = FolderLooks.OrdinaryIcon, string Color = FolderLooks.NoColor) { public override string ToString() => Name; }
     private readonly Dictionary<string, TreeViewItem> folderNodes = [];
     private FolderInfo[] displayedFolders = [];
     private bool updating = true;
@@ -124,7 +125,7 @@ public partial class MainWindow : Window
 
     private string? Prompt(string title, string label, bool secret = false, bool confirm = false, string initial = "", string untouched = "", Action<string>? again = null)
     {
-        var window = new PromptWindow(this, title, label, T, secret, confirm, initial) { Untouched = untouched };
+        var window = new PromptWindow(this, title, label, T, secret, confirm, initial, PasswordWords, OpenPasswordHelp) { Untouched = untouched };
         openPrompt = again is null ? null : (window, again);
         openSecret = secret ? window : null;
         bool? accepted = showPrompt(window);
@@ -177,7 +178,7 @@ public partial class MainWindow : Window
         try { path = VaultVersions.FirstPath(dialog.FileName, layout.VersionInFileName); }
         catch (VaultException ex) { ShowError(TranslateError(ex.Message)); return; }
         if (File.Exists(path)) { ShowError(T("Файл уже существует. Выберите другое имя; существующее хранилище не перезаписано.")); return; }
-        string? password = Prompt(T("Новое хранилище"), T("Придумайте главный пароль от 12 символов. Восстановить забытый пароль нельзя."), true, true);
+        string? password = Prompt(T("Новое хранилище"), T("Придумайте главный пароль. Восстановить забытый пароль нельзя."), true, true);
         if (password is null) return;
         VaultSession? created = null;
         if (await Run(T("Сохраняю и шифрую…"), () => created = VaultSession.Create(path, password)))
@@ -397,7 +398,7 @@ public partial class MainWindow : Window
             int here = (found ?? counts).GetValueOrDefault(id);
             var header = new FolderHeader(folder.DisplayName, here == 0 && found is not null ? "" : here.ToString(UiCulture), depth * 16,
                 IsOpen: id == open, IsDimmed: found is not null && here == 0 && id != open, folder.ShownIcon, folder.ShownColor);
-            if (!header.Equals(node.Header)) node.Header = header;
+            if (!header.Equals(node.Header)) { node.Header = header; AutomationProperties.SetName(node, folder.DisplayName); }
         }
         AllFoldersCount.Text = found is null ? items.Count.ToString(UiCulture) : "";
     }

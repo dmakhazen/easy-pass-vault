@@ -51,6 +51,18 @@
         "id": "Dalam format baru, nomor versi ditambahkan ke nama berkas, salinan sebelumnya tetap ada di samping brankas, satu salinan lagi dapat ditulis ke disk lain"
       },
       {
+        "ru": "Подсказки о главном пароле при создании хранилища: длина, надёжность, время подбора и генератор",
+        "en": "Hints about the master password when you create a vault: length, strength, the time to guess it and a generator",
+        "zh": "创建密码库时提供主密码提示：长度、强度、破解所需时间和生成器",
+        "hi": "वॉल्ट बनाते समय मास्टर पासवर्ड के बारे में सुझाव: लंबाई, मज़बूती, खोजने में लगने वाला समय और जनरेटर",
+        "es": "Consejos sobre la contraseña maestra al crear una bóveda: longitud, seguridad, tiempo para adivinarla y un generador",
+        "ar": "تلميحات حول كلمة المرور الرئيسية عند إنشاء خزنة: الطول والقوة ووقت التخمين ومولّد",
+        "fr": "Conseils sur le mot de passe principal à la création d’un coffre : longueur, robustesse, temps nécessaire pour le trouver et générateur",
+        "bn": "ভল্ট তৈরির সময় মাস্টার পাসওয়ার্ড নিয়ে পরামর্শ: দৈর্ঘ্য, শক্তি, বের করতে লাগা সময় ও জেনারেটর",
+        "pt": "Dicas sobre a senha mestra ao criar um cofre: tamanho, força, tempo para descobri-la e um gerador",
+        "id": "Petunjuk tentang kata sandi utama saat membuat brankas: panjang, kekuatan, waktu untuk menebaknya, dan generator"
+      },
+      {
         "ru": "Срок действия у записей и у строк текста",
         "en": "Expiry dates for entries and for lines of text",
         "zh": "条目和文本行的有效期",
@@ -87,28 +99,16 @@
         "id": "Brankas tertutup sendiri jika program tidak dipakai: aktifkan di pengaturan"
       },
       {
-        "ru": "Цвета и значки папок",
-        "en": "Colors and icons of folders",
-        "zh": "文件夹的颜色和图标",
-        "hi": "फ़ोल्डरों के रंग और आइकन",
-        "es": "Colores e iconos de las carpetas",
-        "ar": "ألوان المجلدات وأيقوناتها",
-        "fr": "Couleurs et icônes des dossiers",
-        "bn": "ফোল্ডারের রং ও আইকন",
-        "pt": "Cores e ícones das pastas",
-        "id": "Warna dan ikon folder"
-      },
-      {
-        "ru": "Окно «Размер хранилища»: что занимает место",
-        "en": "The “Vault size” window: what takes up space",
-        "zh": "“密码库大小”窗口：显示占用空间的内容",
-        "hi": "“वॉल्ट का आकार” विंडो: जगह किससे भरी है",
-        "es": "Ventana «Tamaño de la bóveda»: qué ocupa espacio",
-        "ar": "نافذة «حجم الخزنة»: ما الذي يشغل المساحة",
-        "fr": "Fenêtre « Taille du coffre » : ce qui prend de la place",
-        "bn": "“ভল্টের আকার” উইন্ডো: কী জায়গা নিচ্ছে",
-        "pt": "Janela “Tamanho do cofre”: o que ocupa espaço",
-        "id": "Jendela “Ukuran brankas”: apa yang memakan tempat"
+        "ru": "Цвета и значки папок; окно «Размер хранилища»: что занимает место",
+        "en": "Colors and icons of folders; the “Vault size” window: what takes up space",
+        "zh": "文件夹的颜色和图标；“密码库大小”窗口：显示占用空间的内容",
+        "hi": "फ़ोल्डरों के रंग और आइकन; “वॉल्ट का आकार” विंडो: जगह किससे भरी है",
+        "es": "Colores e iconos de las carpetas; ventana «Tamaño de la bóveda»: qué ocupa espacio",
+        "ar": "ألوان المجلدات وأيقوناتها؛ نافذة «حجم الخزنة»: ما الذي يشغل المساحة",
+        "fr": "Couleurs et icônes des dossiers ; fenêtre « Taille du coffre » : ce qui prend de la place",
+        "bn": "ফোল্ডারের রং ও আইকন; “ভল্টের আকার” উইন্ডো: কী জায়গা নিচ্ছে",
+        "pt": "Cores e ícones das pastas; janela “Tamanho do cofre”: o que ocupa espaço",
+        "id": "Warna dan ikon folder; jendela “Ukuran brankas”: apa yang memakan tempat"
       },
       {
         "ru": "16 тем и 20 новых шрифтов в окне «Язык и внешний вид»",
