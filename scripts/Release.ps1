@@ -2,37 +2,45 @@
 # Номер версии берётся из <Version> в EasyPassVault.App.csproj, список изменений — из release-notes.json,
 # текст страницы выпуска — из docs/releases/{версия}.md.
 # До вопроса «Опубликовать?» на GitHub ничего не отправляется. -Prepare: всё то же самое, но без отправки.
-# Вход в GitHub: тот, что есть у gh в Windows, а если его нет, то вход из WSL. Он нужен только командам gh и git и нигде не записывается.
+# Вход в GitHub: аккаунт dmakhazen, сохранённый в Git для Windows. Он нужен только командам gh и git и нигде не записывается.
 param([switch]$Prepare)
 
 . "$PSScriptRoot/Environment.ps1"
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $repository = 'dmakhazen/easy-pass-vault'
+$account = 'dmakhazen'
 $signerDll = 'tools/ReleaseSigner/bin/Debug/net10.0-windows/ReleaseSigner.dll'
 
 function Assert-Ok([string]$Message) { if ($LASTEXITCODE -ne 0) { throw $Message } }
 
-# Токен из WSL видят только эти две команды: тестам, сборке и программе подписи он не передаётся.
+# Токен видят только эти две команды: тестам, сборке и программе подписи он не передаётся.
 $token = ''
 function Invoke-WithLogin([scriptblock]$Command) {
-    if (!$token) { & $Command; return }
+    if (!$token) { throw 'Нет входа в GitHub.' }
     $env:GH_TOKEN = $token
     try { & $Command } finally { Remove-Item Env:GH_TOKEN -ErrorAction SilentlyContinue }
 }
 function Invoke-Gh { $words = $args; Invoke-WithLogin { & gh @words } }
-# С токеном git спрашивает вход у gh, иначе как обычно.
+# git спрашивает вход у gh, а не у Windows: там может быть несколько аккаунтов GitHub.
 function Invoke-Git {
-    $words = $args
-    if ($token) { $words = @('-c', 'credential.helper=', '-c', 'credential.helper=!gh auth git-credential') + $words }
+    $words = @('-c', 'credential.helper=', '-c', 'credential.helper=!gh auth git-credential') + $args
     Invoke-WithLogin { & git @words }
 }
 
-function Read-WslToken {
-    if (!(Get-Command wsl.exe -ErrorAction SilentlyContinue)) { return '' }
-    # Сообщения wsl об ошибках не должны останавливать сценарий.
-    $ErrorActionPreference = 'Continue'
-    $answer = (& wsl.exe -e gh config get -h github.com oauth_token 2>$null | Out-String).Trim()
-    if ($LASTEXITCODE -eq 0 -and $answer -match '^[A-Za-z0-9_]{20,}$') { $answer } else { '' }
+# Спрашивает у Git для Windows сохранённый вход. Окна входа не открываются, ответ на экран не выводится.
+function Read-GitToken {
+    $start = New-Object Diagnostics.ProcessStartInfo 'git', 'credential fill'
+    $start.UseShellExecute = $false; $start.RedirectStandardInput = $true; $start.RedirectStandardOutput = $true; $start.RedirectStandardError = $true
+    $start.EnvironmentVariables['GCM_INTERACTIVE'] = 'never'; $start.EnvironmentVariables['GIT_TERMINAL_PROMPT'] = '0'
+    # Иначе Windows ставит перед запросом метку UTF-8, и git его не понимает.
+    $before = [Console]::InputEncoding
+    [Console]::InputEncoding = New-Object Text.UTF8Encoding $false
+    try { $process = [Diagnostics.Process]::Start($start) } finally { [Console]::InputEncoding = $before }
+    $errors = $process.StandardError.ReadToEndAsync()
+    $question = [Text.Encoding]::ASCII.GetBytes("protocol=https`nhost=github.com`nusername=$account`n`n")
+    $process.StandardInput.BaseStream.Write($question, 0, $question.Length); $process.StandardInput.Close()
+    $answer = $process.StandardOutput.ReadToEnd(); $process.WaitForExit()
+    if ($process.ExitCode -eq 0 -and $answer -match '(?m)^password=([A-Za-z0-9_]{20,})\r?$') { $Matches[1] } else { '' }
 }
 
 # Выпуски этой версии на GitHub вместе с черновиками. gh сам не проверяет, что черновик уже есть, и создаёт второй с тем же тегом.
@@ -63,12 +71,16 @@ try {
     if (!$Prepare) {
         if ((& git config --get remote.origin.url | Out-String).Trim() -notmatch "github\.com[:/]$repository(\.git)?$") { throw "Адрес origin в Git — не $repository." }
         if (!(Get-Command gh -ErrorAction SilentlyContinue)) { throw 'Нет программы GitHub CLI (gh).' }
-        & { $ErrorActionPreference = 'Continue'; & gh auth status *> $null }
-        if ($LASTEXITCODE -ne 0) {
-            $token = Read-WslToken
-            if ($token) { Write-Host 'gh в Windows не вошла в GitHub. Беру вход из WSL, только на время выпуска.'; Invoke-WithLogin { $ErrorActionPreference = 'Continue'; & gh auth status *> $null } } else { $global:LASTEXITCODE = 1 }
+        $token = Read-GitToken
+        if (!$token) { throw "В Git для Windows нет сохранённого входа $account. Войдите: git credential-manager github login --username $account" }
+        $who = (Invoke-Gh api -i user | Out-String)
+        Assert-Ok "GitHub не принимает сохранённый вход $account. Войдите заново: git credential-manager github login --username $account"
+        if ($who -notmatch ('"login":\s*"' + $account + '"')) { throw "Сохранённый вход принадлежит не $account. Ничего не отправлено." }
+        # Права входа. У fine-grained токена этой строки нет, его право проверяет проба ниже.
+        if ($who -match '(?im)^X-Oauth-Scopes:[ \t]*(\S[^\r\n]*)') {
+            $rights = $Matches[1].Trim() -split ',\s*'
+            foreach ($right in 'repo', 'workflow') { if ($rights -notcontains $right) { throw "Входу $account не хватает права «$right». Ничего не отправлено." } }
         }
-        Assert-Ok 'GitHub CLI не вошла в аккаунт. Выполните: gh auth login'
         $tags = (Invoke-Gh api "repos/$repository/git/matching-refs/tags/v" --paginate --jq '.[].ref' | Out-String) -split "`r?`n" | Where-Object { $_ -match '^refs/tags/v\d+\.\d+\.\d+$' }
         Assert-Ok 'Не удалось прочитать список выпусков на GitHub.'
         foreach ($name in $tags) { if ([version]$name.Substring('refs/tags/v'.Length) -ge $parsed) { throw "На GitHub уже есть $($name.Substring('refs/tags/'.Length)). Номер новой версии должен быть больше, а сейчас $versionText." } }
