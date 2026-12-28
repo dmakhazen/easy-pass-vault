@@ -181,7 +181,7 @@ public partial class MainWindow
             CopyRow("", T("Последняя"), new Run(!vault.Features.Versions ? When(copy.WrittenUtc) : T("{0} от {1}").Replace("{1}", When(copy.WrittenUtc)).Replace("{0}", VersionName(copy.Version)) + (vault.Version > copy.Version ? ", " + Older(vault.Version - copy.Version) : "")));
         bool sameDisk = VaultCopying.SameDrive(vault.FilePath, copy.Folder);
         string later = T("Если раньше закрыть хранилище, она запишется, когда вы откроете его снова.");
-        CopyNote.Text = written ? sameDisk ? T("Папка на том же диске {0}, что и хранилище. При поломке диска пропадут оба файла, если эту папку не синхронизирует облако.").Replace("{0}", DriveLetter(copy.Folder)) : ""
+        CopyNote.Text = written ? sameDisk ? T("Папка на том же диске {0}, что и хранилище. Если диск сломается, пропадут оба файла.").Replace("{0}", DriveLetter(copy.Folder)) : ""
             : copying ? "" : copyProblem switch
             {
                 CopyProblem.DriveMissing when !VaultCopying.IsNetwork(copy.Folder) => T("Подключите диск {0}, и копия запишется сама.").Replace("{0}", DriveLetter(copy.Folder)) + " " + later,

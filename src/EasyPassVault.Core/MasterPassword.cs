@@ -1,13 +1,12 @@
 using System.Globalization;
-using System.Text.RegularExpressions;
 
 namespace EasyPassVault.Core;
 
 [Flags]
 public enum CharacterSets { None = 0, Lower = 1, Upper = 2, Digits = 4, Symbols = 8, Cyrillic = 16 }
 
-/// <summary>The one thing to tell about a password. The first three are tried before all others, whatever the length.</summary>
-public enum PasswordFault { None, CommonWord, FewCharacters, WordAndDigits, OnlyDigits, Short }
+/// <summary>The one thing to tell about a password. How words and repetitions are counted is not explained to the user.</summary>
+public enum PasswordHint { Random, AddMore, Short, OnlyDigits }
 
 public enum MasterLevel { VeryWeak, Weak, Medium, Good, Excellent }
 
@@ -20,32 +19,41 @@ public readonly record struct GuessTime(GuessUnit Unit, double Count)
 }
 
 /// <param name="Length">What is seen as one character counts as one: an emoji, a letter with a mark.</param>
-/// <param name="Log10">How many variants a random password of this kind has, as a power of ten.</param>
-public sealed record MasterEstimate(int Length, CharacterSets Sets, double Log10, PasswordFault Fault)
+/// <param name="Counted">The same, but a word, a year, a row of keys and a repetition are one character each.</param>
+/// <param name="Log10">How many variants a random password of so many characters has, as a power of ten.</param>
+public sealed record MasterEstimate(int Length, int Counted, CharacterSets Sets, double Log10)
 {
-    /// <summary>For a farm of a hundred cards, on the average. Says nothing about one that is found quickly.</summary>
+    /// <summary>For a farm of a hundred cards, on the average.</summary>
     public double Seconds => MasterPassword.Seconds(Log10, MasterPassword.Farm);
-    /// <summary>Not random: dictionaries and common schemes find it long before all variants are tried.</summary>
-    public bool IsQuick => Fault is PasswordFault.CommonWord or PasswordFault.FewCharacters or PasswordFault.WordAndDigits;
-    public MasterLevel Level => IsQuick ? MasterLevel.VeryWeak : Length < MasterPassword.AdvisedLength ? (MasterLevel)Math.Min((int)MasterPassword.LevelOf(Seconds), (int)MasterLevel.Medium) : MasterPassword.LevelOf(Seconds);
+    public MasterLevel Level => Length < MasterPassword.AdvisedLength ? (MasterLevel)Math.Min((int)MasterPassword.LevelOf(Seconds), (int)MasterLevel.Medium) : MasterPassword.LevelOf(Seconds);
     /// <summary>Found in less than a hundred years. It is told and not forbidden.</summary>
     public bool IsBad => Level < MasterLevel.Medium;
+    /// <summary>Nothing in it was counted as one character.</summary>
+    public bool IsPlain => Counted == Length;
+    public PasswordHint Hint => !IsPlain && Level < MasterLevel.Good ? PasswordHint.AddMore : Length < MasterPassword.AdvisedLength ? PasswordHint.Short
+        : Level < MasterLevel.Good && Sets == CharacterSets.Digits ? PasswordHint.OnlyDigits : PasswordHint.Random;
+    /// <summary>How many random characters are missing to the advised number.</summary>
+    public int Missing => Math.Max(1, MasterPassword.AdvisedLength - Counted);
 }
 
 /// <summary>
-/// How long the master password holds when somebody has the file of the vault (password-strength-mockup.html, window-password-final.html). Nothing is kept,
+/// How long the master password holds when somebody has the file of the vault (window-password-final.html, window-fixes-1.62.html). Nothing is kept,
 /// written or sent: the password is only looked at. The speed is a measurement of Argon2id with the settings of the vault,
 /// 64 MB and 3 passes, on one server card.
 /// </summary>
-public static partial class MasterPassword
+public static class MasterPassword
 {
     public const int AdvisedLength = 12, GeneratedLength = 14;
     /// <summary>Tries in a second.</summary>
     public const double Laptop = 17, Card = 1256, Farm = Card * 100, LargeFarm = Card * 10_000;
     public const double YearSeconds = 3.156e7, UniverseYears = 1.38e10;
 
-    // Part of a word is enough, whatever the size of the letters.
-    private static readonly string[] Common = ["password", "passw0rd", "qwerty", "123456", "admin", "letmein", "welcome", "iloveyou", "пароль", "йцукен", "dragon", "monkey"];
+    /// <summary>What is longer than that is not looked at: so much is more than enough, and the typing is never held up.</summary>
+    private const int MostCharacters = 512, MostTries = 100;
+    // Whatever the size of the letters, and with signs in the place of them. Other words are known by their vowels.
+    private static readonly string[] Words = ["password", "qwerty", "admin", "letmein", "welcome", "iloveyou", "dragon", "monkey", "пароль", "йцукен", "masha", "маша", "лето", "зима", "весна", "осень", "love", "winter", "summer"];
+    private static readonly string[] Rows = [.. new[] { "qwertyuiop", "asdfghjkl", "zxcvbnm", "йцукенгшщзхъ", "фывапролджэ", "ячсмитьбю", "1234567890", "abcdefghijklmnopqrstuvwxyz", "абвгдеёжзийклмнопрстуфхцчшщъыьэюя" }.SelectMany(row => new[] { row, new string([.. row.Reverse()]) })];
+    private const string Vowels = "aeiouyаеёиоуыэюя";
 
     public static int PoolOf(CharacterSets sets) => (sets.HasFlag(CharacterSets.Lower) ? 26 : 0) + (sets.HasFlag(CharacterSets.Upper) ? 26 : 0) + (sets.HasFlag(CharacterSets.Digits) ? 10 : 0) +
         (sets.HasFlag(CharacterSets.Symbols) ? 33 : 0) + (sets.HasFlag(CharacterSets.Cyrillic) ? 66 : 0);
@@ -72,10 +80,8 @@ public static partial class MasterPassword
     {
         var sets = CharacterSets.None;
         foreach (char letter in password) sets |= SetOf(letter);
-        int length = CountCharacters(password);
-        var fault = length == 0 ? PasswordFault.None : HasCommonWord(password) ? PasswordFault.CommonWord : length > 4 && HasFewCharacters(password) ? PasswordFault.FewCharacters
-            : WordAndDigits().IsMatch(password) ? PasswordFault.WordAndDigits : OnlyDigits().IsMatch(password) ? PasswordFault.OnlyDigits : length < AdvisedLength ? PasswordFault.Short : PasswordFault.None;
-        return new(length, sets, Log10Of(length, PoolOf(sets)), fault);
+        int counted = Count(password, out int length);
+        return new(length, counted, sets, Log10Of(counted, PoolOf(sets)));
     }
 
     /// <summary>Letters of other alphabets are counted as symbols: rather too short a time than too long.</summary>
@@ -85,53 +91,100 @@ public static partial class MasterPassword
         >= 'А' and <= 'я' or 'Ё' or 'ё' => CharacterSets.Cyrillic, _ => CharacterSets.Symbols
     };
 
-    private static bool HasCommonWord(ReadOnlySpan<char> password)
+    /// <summary>
+    /// The characters of the password, where a word, a year, a row of keys or digits and a repetition are one character each: whoever guesses
+    /// takes them from a list. From the left, each time the longest of what begins there.
+    /// </summary>
+    private static int Count(ReadOnlySpan<char> password, out int length)
     {
-        foreach (string word in Common) if (password.Contains(word, StringComparison.OrdinalIgnoreCase)) return true;
-        // "P@ssw0rd": the same word with other signs in the place of letters.
-        foreach (string word in Common)
-            for (int from = 0; from + word.Length <= password.Length; from++)
-            {
-                int same = 0;
-                while (same < word.Length && (char.ToLowerInvariant(password[from + same]) == word[same] || Letter(password[from + same]) == word[same])) same++;
-                if (same == word.Length) return true;
-            }
-        return false;
-
-        static char Letter(char sign) => sign switch { '@' or '4' => 'a', '0' => 'o', '1' or '!' => 'i', '3' => 'e', '$' or '5' => 's', _ => sign };
-    }
-
-    /// <summary>Fewer than five different ones.</summary>
-    private static bool HasFewCharacters(ReadOnlySpan<char> password)
-    {
-        Span<(int From, int Length)> seen = stackalloc (int, int)[4];
-        int known = 0;
-        for (int at = 0, length; at < password.Length; at += length)
+        // One place for what is seen as one character. The copies of the password are cleared, no text is made of it.
+        Span<char> letters = stackalloc char[MostCharacters], low = stackalloc char[MostCharacters], plain = stackalloc char[MostCharacters];
+        Span<int> from = stackalloc int[MostCharacters];
+        try
         {
-            length = StringInfo.GetNextTextElementLength(password[at..]);
-            bool isNew = true;
-            foreach (var (from, size) in seen[..known]) isNew &= !password.Slice(from, size).SequenceEqual(password.Slice(at, length));
-            if (!isNew) continue;
-            if (known == seen.Length) return false;
-            seen[known++] = (at, length);
+            length = 0;
+            for (int at = 0, size; at < password.Length; at += size, length++)
+            {
+                size = StringInfo.GetNextTextElementLength(password[at..]);
+                if (length >= MostCharacters) continue;
+                from[length] = at;
+                char letter = password[at];
+                if (size > 1)
+                {
+                    // An emoji or a letter with a mark: a sign of its own, the same for equal ones.
+                    int first = 0;
+                    while (!password.Slice(from[first], StringInfo.GetNextTextElementLength(password[from[first]..])).SequenceEqual(password.Slice(at, size))) first++;
+                    letter = (char)('\uE000' + first);
+                }
+                (letters[length], low[length]) = (letter, char.ToLowerInvariant(letter));
+                plain[length] = LetterFor(low[length]);
+            }
+            int known = Math.Min(length, MostCharacters), counted = 0;
+            for (int at = 0; at < known; counted++) at += Math.Max(1, Together(letters[..known], low[..known], plain[..known], at));
+            return counted;
         }
-        return true;
+        finally { letters.Clear(); low.Clear(); plain.Clear(); }
     }
 
-    [GeneratedRegex(@"\A[0-9]+\z")] private static partial Regex OnlyDigits();
-    /// <summary>"Fiction-example2026!": words and up to four digits.</summary>
-    [GeneratedRegex(@"\A[A-Za-zА-Яа-яЁё]+([-_ .][A-Za-zА-Яа-яЁё]+)*[-_ .]?[0-9]{1,4}[!?.]?\z")] private static partial Regex WordAndDigits();
+    /// <summary>"P@ssw0rd": a sign in the place of a letter.</summary>
+    private static char LetterFor(char sign) => sign switch { '@' or '4' => 'a', '0' => 'o', '1' => 'i', '3' => 'e', '$' or '5' => 's', '7' => 't', _ => sign };
+
+    /// <summary>How many characters from this place on are guessed as one; 0 when it is a character like any other.</summary>
+    private static int Together(ReadOnlySpan<char> letters, ReadOnlySpan<char> low, ReadOnlySpan<char> plain, int at)
+    {
+        ReadOnlySpan<char> here = low[at..];
+        int most = Word(letters, low, at);
+        foreach (string word in Words) if (word.Length > most && (here.StartsWith(word) || plain[at..].StartsWith(word))) most = word.Length;
+        foreach (string row in Rows)
+        {
+            int start = row.IndexOf(here[0]);
+            if (start >= 0) most = Longer(most, here.CommonPrefixLength(row.AsSpan(start)));
+        }
+        if (here.Length >= 4 && (here[0], here[1]) is ('1', '9') or ('2', '0') && char.IsAsciiDigit(here[2]) && char.IsAsciiDigit(here[3]) && (here.Length == 4 || !char.IsAsciiDigit(here[4]))) most = Math.Max(most, 4);
+        int same = 1;
+        while (at + same < letters.Length && letters[at + same] == letters[at]) same++;
+        most = Longer(most, same);
+        // A piece that was there before.
+        for (int before = 0; before + 3 <= at; before++) most = Longer(most, low[before..at].CommonPrefixLength(here));
+        return most;
+
+        static int Longer(int most, int found) => found >= 3 && found > most ? found : most;
+    }
 
     /// <summary>
-    /// A random password for a new vault, without the characters that are confused when it is written on paper. Once in
-    /// a very long time it has by chance what looks invented: it is made anew.
+    /// The length of what looks like a word: letters of one size, the first may be a capital, with vowels among them as in a word. Four letters
+    /// only when they stand alone, five and more anywhere.
+    /// </summary>
+    private static int Word(ReadOnlySpan<char> letters, ReadOnlySpan<char> low, int at)
+    {
+        static bool IsUpper(char letter) => letter is >= 'A' and <= 'Z' or >= 'А' and <= 'Я' or 'Ё';
+        static bool IsLower(char letter) => letter is >= 'a' and <= 'z' or >= 'а' and <= 'я' or 'ё';
+        if (!IsUpper(letters[at]) && !IsLower(letters[at])) return 0;
+        int end = at + 1;
+        bool capitals = IsUpper(letters[at]) && end < letters.Length && IsUpper(letters[end]);
+        while (end < letters.Length && (capitals ? IsUpper(letters[end]) : IsLower(letters[end]))) end++;
+        int length = end - at;
+        bool alone = (at == 0 || !IsUpper(letters[at - 1]) && !IsLower(letters[at - 1])) && (end == letters.Length || !IsUpper(letters[end]) && !IsLower(letters[end]));
+        if (length < 4 || length == 4 && !alone) return 0;
+        int vowels = 0, others = 0;
+        foreach (char letter in low[at..end])
+        {
+            if (Vowels.Contains(letter)) { vowels++; others = 0; }
+            else if (++others == 5) return 0;
+        }
+        return vowels >= length * .25 && vowels <= length * .7 ? length : 0;
+    }
+
+    /// <summary>
+    /// A random password for a new vault, without the characters that are confused when it is written on paper. Now and then it has by
+    /// chance what is counted as one character: then another one is made.
     /// </summary>
     public static string Generate()
     {
-        while (true)
+        for (int tries = 1; ; tries++)
         {
             string password = PasswordGenerator.Generate(new() { Length = GeneratedLength, ExcludeSimilar = true });
-            if (Estimate(password).Fault == PasswordFault.None) return password;
+            if (tries == MostTries || Estimate(password).IsPlain) return password;
         }
     }
 

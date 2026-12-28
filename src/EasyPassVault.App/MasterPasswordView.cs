@@ -18,8 +18,7 @@ internal sealed class MasterPasswordView : Grid
     private const double NarrowWidth = 640;
     private static readonly (CharacterSets Set, string Name)[] Sets =
         [(CharacterSets.Lower, "строчные a–z"), (CharacterSets.Upper, "заглавные A–Z"), (CharacterSets.Digits, "цифры 0–9"), (CharacterSets.Symbols, "символы !@#")];
-    private const string NoPassword = "Введите пароль", Bad = "Ненадёжный пароль", RightForRandom = "Время верно для случайного пароля.", NotYet = "Оценка появится здесь.";
-    private static readonly PasswordFault[] Faults = [PasswordFault.CommonWord, PasswordFault.FewCharacters, PasswordFault.WordAndDigits, PasswordFault.OnlyDigits, PasswordFault.Short];
+    private const string NoPassword = "Введите пароль", Bad = "Ненадёжный пароль", NotYet = "Оценка появится здесь.";
 
     private readonly PasswordWords words;
     private readonly PasswordBox password, repeat;
@@ -114,8 +113,9 @@ internal sealed class MasterPasswordView : Grid
             line.MinHeight = most;
         }
         Keep(title, width, new[] { NoPassword, Bad, NameOf(MasterLevel.Medium), NameOf(MasterLevel.Good), NameOf(MasterLevel.Excellent) }.Select(words.T));
-        Keep(time, width, [words.T("Можно подобрать быстро"), .. new[] { 0, 50, 3000, 80_000, 364 * 86400.0, 999 * MasterPassword.YearSeconds, 999.4e15 * MasterPassword.YearSeconds, 1e300 }.Select(words.Within)]);
-        Keep(reason, width, [words.T(NotYet), words.T(RightForRandom), .. Faults.Select(fault => TextOf(fault, MasterPassword.AdvisedLength - 1))]);
+        Keep(time, width, [.. new[] { 0, 50, 3000, 80_000, 364 * 86400.0, 999 * MasterPassword.YearSeconds, 999.4e15 * MasterPassword.YearSeconds, 1e300 }.Select(words.Within)]);
+        Keep(reason, width, [words.T(NotYet), .. new[] { PasswordHint.Random, PasswordHint.Short, PasswordHint.OnlyDigits }.Select(hint => TextOf(hint, MasterPassword.AdvisedLength - 1, 0)),
+            .. Enumerable.Range(1, MasterPassword.AdvisedLength - 1).Select(missing => TextOf(PasswordHint.AddMore, 0, missing))]);
         Keep(error, Math.Max(200, fields.ActualWidth), new[] { "Пароли не совпадают.", "Поле не может быть пустым." }.Select(words.T));
         double chipsHeight = 0;
         foreach (bool on in new[] { true, false })
@@ -135,8 +135,8 @@ internal sealed class MasterPasswordView : Grid
         for (int n = 0; n < bars.Length; n++) bars[n].Background = !empty && n <= (int)now.Level ? BarOf(now.Level) : Paint.StrengthTrack;
         title.Text = words.T(empty ? NoPassword : now.IsBad ? Bad : NameOf(now.Level));
         title.Foreground = empty ? Paint.Text : now.IsBad ? Paint.BadInk : InkOf(now.Level);
-        time.Text = empty ? "" : now.IsQuick ? words.T("Можно подобрать быстро") : words.Within(now.Seconds);
-        reason.Text = empty ? words.T(NotYet) : now.Fault == PasswordFault.None ? words.T(RightForRandom) : TextOf(now.Fault, now.Length);
+        time.Text = empty ? "" : words.Within(now.Seconds);
+        reason.Text = empty ? words.T(NotYet) : TextOf(now.Hint, now.Length, now.Missing);
         foreach (var line in new[] { title, time, reason }) TextOrder.Look(line);
         chips.Children.Clear();
         foreach (var (set, name) in Sets) chips.Children.Add(Chip(words.Set(name), now.Sets.HasFlag(set)));
@@ -144,13 +144,12 @@ internal sealed class MasterPasswordView : Grid
         (panel.Background, panel.BorderBrush) = empty || now.Level == MasterLevel.Medium ? (Paint.Panel, Paint.Line) : now.IsBad ? (Paint.BadBack, Paint.BadLine) : (Paint.GoodBack, Paint.GoodLine);
     }
 
-    private string TextOf(PasswordFault fault, int length) => fault switch
+    private string TextOf(PasswordHint hint, int length, int missing) => hint switch
     {
-        PasswordFault.CommonWord => words.T("В нём популярное слово или ряд клавиш. Такие пробуют первыми."),
-        PasswordFault.FewCharacters => words.T("Почти все символы одинаковые."),
-        PasswordFault.WordAndDigits => words.T("Обычное слово с цифрами. Такие пароли легко угадать."),
-        PasswordFault.OnlyDigits => words.T("Одни цифры. Добавьте буквы и символы."),
-        _ => words.T("Всего {0}. Лучше от 12.").Replace("{0}", words.Characters(length))
+        PasswordHint.AddMore => words.T("Добавьте ещё {0}.").Replace("{0}", words.RandomCharacters(missing)),
+        PasswordHint.Short => words.T("Всего {0}. Лучше от 12.").Replace("{0}", words.Characters(length)),
+        PasswordHint.OnlyDigits => words.T("Одни цифры. Добавьте буквы и символы."),
+        _ => words.T("Время верно для случайного пароля.")
     };
 
     private static Border Chip(string name, bool on) => new()

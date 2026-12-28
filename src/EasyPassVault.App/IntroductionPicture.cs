@@ -99,13 +99,11 @@ public sealed class IntroductionPicture : DrawnPicture
         Stroke(good ? "M-10,1 L-3,8 L11,-7" : "M-8,-8 L8,8 M8,-8 L-8,8", good ? Paint.OnAccent : Paint.CardGood, 4.5);
     }));
 
-    // ----- 2: saves one after another. The new file comes to the top, the setting tells how many stay, the oldest goes away -----
+    // ----- 2: saves one after another. The new file comes to the top, the oldest goes away -----
 
     private const double Row = 40, Pause = 1.1;
-    private const int Shown = 3; // So many previous files have a row of their own, of more only a few and "и ещё".
-    private int Past => Math.Max(1, about.PastFiles);
-    private bool Few => Past <= Shown;
-    private int Saves => Few ? Past + 1 : 1;
+    /// <summary>One save more than there are previous files. Of many the picture shows three, the words tell the number.</summary>
+    private int Saves => Math.Clamp(about.PastFiles, 1, 3) + 1;
     private double Born(int save) => .5 + save * Pause;
     private double Deleted => Born(Saves - 1) + .5;
 
@@ -118,22 +116,15 @@ public sealed class IntroductionPicture : DrawnPicture
         Stroke("M208,149 H236 M225,137 L238,149 L225,161", Green, 5);
         FolderBack(252, 32, 364, 252, 96);
 
-        // The rows as they were before the first save, from the top; 0 stands for "и ещё".
-        int[] before = Few ? [1] : [Past + 1, Past, 0, 1];
-        for (int n = 0; n < before.Length; n++)
+        At(0, Row * Pushed(0), 1, () =>
         {
-            int file = before[n]; bool oldest = n == before.Length - 1;
-            At(0, Row * (n + Pushed(0)), 1, () =>
-            {
-                if (file == 0) { Pale(.75, () => Write(306, 100, translate("и ещё {0}").Replace("{0}", (Past - 2).ToString(CultureInfo.InvariantCulture)), 18, within: 290)); return; }
-                double gone = oldest ? Since(Deleted) : 0;
-                Pale(1 - gone, () => FileRow(file, isNew: n == 0 ? 1 - Since(Born(0), .1) : 0));
-                Pale(gone, () => DeletedRow(file));
-            });
-        }
+            double gone = Since(Deleted);
+            Pale(1 - gone, () => FileRow(1, isNew: 1 - Since(Born(0), .1)));
+            Pale(gone, () => DeletedRow(1));
+        });
         for (int save = 0; save < Saves; save++)
         {
-            int file = (Few ? 2 : Past + 2) + save, next = save + 1; bool last = next == Saves;
+            int file = save + 2, next = save + 1; bool last = next == Saves;
             double part = Since(Born(save) + .15, .3);
             Pale(part, () => At(0, Row * Pushed(next) - 20 * (1 - part), 1, () => FileRow(file, isNew: last ? 1 : 1 - Since(Born(next), .1), bold: last)));
         }
@@ -278,14 +269,14 @@ public sealed class IntroductionPicture : DrawnPicture
 
 /// <summary>
 /// What will be in the chosen folder, drawn as in window-create-vault-2.html: 640 by 214 units. The file that is made now, and pale
-/// the ones that later saves add to it, if the settings are so.
+/// the ones that later saves add to it. If the settings are otherwise, they stand under a dashed line: so it would be by default.
 /// </summary>
 public sealed class NewVaultPicture : DrawnPicture
 {
     private const double Left = 150, Body = 340;
     private string folder = "", name = "", now = "", later = "";
     private int next;
-    private bool versions;
+    private bool versions, off;
 
     /// <summary>In a narrow window without the empty places at the sides, so the names stay large enough.</summary>
     internal bool Close { get => close; set { close = value; InvalidateVisual(); } }
@@ -295,10 +286,12 @@ public sealed class NewVaultPicture : DrawnPicture
     /// <summary>The height for a width.</summary>
     internal double HeightFor(double width) => Math.Round(width * Units.Height / Units.Width);
 
-    /// <param name="next">How many files the next saves add before the first of them is deleted; two are drawn at most.</param>
+    /// <param name="next">How many files the next saves add before the first of them is deleted; two are drawn at most. 0: none are kept.</param>
+    /// <param name="later">What is said of the pale files.</param>
     internal void Show(string folder, string name, bool versions, int next, string now, string later)
     {
-        (this.folder, this.name, this.versions, this.next, this.now, this.later) = (folder, name.Length > 0 ? name : "…", versions, Math.Min(next, 2), now, later);
+        (this.folder, this.name, this.versions, this.now, this.later, off) = (folder, name.Length > 0 ? name : "…", versions, now, later, next == 0);
+        this.next = off ? 2 : Math.Min(next, 2);
         InvalidateVisual();
     }
 
@@ -307,23 +300,23 @@ public sealed class NewVaultPicture : DrawnPicture
     private void DrawFolder()
     {
         string title = Short(folder, 17, true, 300 - 36);
-        double tab = Math.Clamp(WidthOf(title, 17, bold: true) + 26, 40, 300), top = next == 2 ? 69 : next == 1 ? 90 : 111;
+        double tab = Math.Clamp(WidthOf(title, 17, bold: true) + 26, 40, 300), top = next == 2 ? 69 : 90;
         Fill(FormattableString.Invariant($"M{Left},32 a10,10 0 0 1 10,-10 h{tab} l14,14 H{Left + Body - 10} a10,10 0 0 1 10,10 v146 a10,10 0 0 1 -10,10 h-{Body - 20} a10,10 0 0 1 -10,-10 z"), Paint.DrawPale);
         Write(Left + 16, 44, title, 17, bold: true, Paint.DrawDark, within: 300);
         Box(Left, 56, Body, 146, 10, Paint.DrawSheet, Paint.DrawPale, 2);
-        for (int n = 0; n <= next; n++) { double y = top + 42 * n; int version = n + 1; Pale(n == 0 ? 1 : .45, () => Row(y, version, version == 1)); }
-        if (next == 0) return;
+        for (int n = 0; n <= next; n++) { double y = top + 42 * n; int version = n + 1; Pale(n == 0 ? 1 : off ? .28 : .45, () => Row(y, version, version == 1)); }
+        if (off) Stroke("M162,106 H478", Paint.DrawPale, 1, round: false, dash: 5);
         Write(506, top + 21, now, 16, within: 126);
         double from = top + 43, to = top + 42 * next + 30, middle = (from + to) / 2;
         Stroke(FormattableString.Invariant($"M500,{from} q8,0 8,10 V{middle - 8} q0,8 7,8 q-7,0 -7,8 V{to - 10} q0,10 -8,10"), Paint.DrawPale, 2);
-        Write(522, middle + 6, later, 16, within: 112);
+        WriteLines(522, middle, later, 16, within: 110);
     }
 
     private void Row(double y, int version, bool made)
     {
         if (made) Box(160, y - 5, 320, 38, 8, Paint.GoodBack, null);
         ProgramFile(172, y, 24);
-        string end = versions ? $"_v{version.ToString(CultureInfo.InvariantCulture)}.kdbx" : ".kdbx";
+        string end = versions || !made ? $"_v{version.ToString(CultureInfo.InvariantCulture)}.kdbx" : ".kdbx";
         // The end tells the files from each other, so it is the name that is shortened.
         Write(208, y + 21, Short(name, 19, made, 264 - WidthOf(end, 19, made)) + end, 19, made, within: 264);
     }

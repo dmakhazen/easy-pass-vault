@@ -90,7 +90,7 @@ internal sealed class FirstOpeningTests(Window window, FrameworkElement view, st
         public double Height { get { Lay(); return frame.ActualHeight; } }
         public string Text { get { Lay(); return Words(frame); } }
         public FrameworkElement Frame => frame;
-        public string Drawn => string.Join(" ", new[] { "folder", "name", "versions", "next" }.Select(part => Of(Of(Own, "picture")!, part)));
+        public string Drawn => string.Join(" ", new[] { "folder", "name", "versions", "next", "off", "later" }.Select(part => Of(Of(Own, "picture")!, part)));
         public void Picture(string file) { Lay(); Save(frame, frame.ActualWidth, frame.ActualHeight, Path.Combine(root, file + ".png")); }
         public void GoOn() { Click(Next); Until(() => (bool)Of(Own, "closed")! || !Next.IsEnabled && Error.Length > 0, "“Next”"); }
     }
@@ -148,12 +148,12 @@ internal sealed class FirstOpeningTests(Window window, FrameworkElement view, st
         // The proposal, and every mistake as soon as it is made. The window keeps its height.
         shows.Add(place =>
         {
-            Assert(place.Own.Title == "Новое хранилище" && place.Folder == documents && place.ShownFolder == "Документы" && place.Name.Text == "Personal" && place.Error == "" && place.Next.IsEnabled && place.Next.IsDefault && place.Text.Contains("Где хранить файл с паролями?|Все пароли лежат в одном зашифрованном файле. В эту же папку программа будет добавлять новые файлы после каждого сохранения.|Папка|Выбрать другую папку|Документы|Название хранилища") && place.Drawn == "Документы Personal True 2", "the proposal: " + place.Text + " " + place.Drawn);
+            Assert(place.Own.Title == "Новое хранилище" && place.Folder == documents && place.ShownFolder == "Документы" && place.Name.Text == "Personal" && place.Error == "" && place.Next.IsEnabled && place.Next.IsDefault && place.Text.Contains("Где хранить файл с паролями?|Все пароли лежат в одном зашифрованном файле. В эту же папку программа будет добавлять новые файлы после каждого сохранения.|Папка|Выбрать другую папку|Документы|Название хранилища") && place.Drawn == "Документы Personal True 2 False потом", "the proposal: " + place.Text + " " + place.Drawn);
             place.Picture("create-where"); double height = place.Height;
             foreach (var (typed, error) in new[] { ("", "Введите название."), ("a/b", "В названии нельзя: \\ / : * ? \" < > |"), ("nul", "Windows не разрешает такое название. Введите другое."), ("Личное", "") })
             { place.Name.Text = typed; Assert(place.Error == error && place.Next.IsEnabled == (error == "") && place.Height == height, $"“{typed}”: {place.Error}, {place.Height} instead of {height}"); }
             choice = null; Click(place.Other); Assert(place.Folder == documents, "a refused choice of the folder");
-            choice = stick; Click(place.Other); place.Ready(); Assert(place.ShownFolder == "Флешка (E:)" && place.Name.Text == "Личное" && place.Error == "" && place.Drawn == "Флешка (E:) Личное True 2", "another folder: " + place.Drawn);
+            choice = stick; Click(place.Other); place.Ready(); Assert(place.ShownFolder == "Флешка (E:)" && place.Name.Text == "Личное" && place.Error == "" && place.Drawn == "Флешка (E:) Личное True 2 False потом", "another folder: " + place.Drawn);
             place.Name.Text = "personal"; Assert(place.Error == "В этой папке уже есть хранилище с таким названием." && !place.Next.IsEnabled, "a name that is taken: " + place.Error); place.Picture("create-taken");
             using (new Closed(locked)) { choice = locked; Click(place.Other); place.Ready(); Assert(place.Error == "В эту папку нельзя записать файл. Выберите другую." && !place.Next.IsEnabled && place.Height == height, "a folder that cannot be written to: " + place.Error); place.Picture("create-no-access"); }
             choice = Path.Combine(root, "Gone"); Click(place.Other); place.Ready(); Assert(place.Error == "Папка не найдена. Выберите другую.", "a folder that is not there: " + place.Error);
@@ -175,10 +175,11 @@ internal sealed class FirstOpeningTests(Window window, FrameworkElement view, st
         var made = (VaultSession)Get("session")!; Assert(made.FilePath == Path.Combine(documents, "Семья_v1.kdbx") && Files(documents) == "Семья_v1.kdbx" && Files(locked) == "" && File.ReadAllText(plan) == "came meanwhile" && File.ReadAllText(taken) == "not a vault, made up", "the vault is not where it was wanted, or a file of somebody else was changed");
         Assert(Told is not null && Get("keptPassword") is null && Text().StartsWith("Нажимайте «Сохранить»|") && Layout.IsIntroduced(made.Folders[0].Id), "nothing is told about the new vault"); Leave();
 
-        // Without the version in the name, and without previous files: no promise of new files. A narrow window, the dark theme, Arabic.
-        foreach (var (layout, drawn) in new[] { (new WindowLayout { VersionInFileName = false }, "False 0"), (new WindowLayout { KeepPastFiles = false }, "True 0"), (new WindowLayout { PastFiles = 1 }, "True 1") })
+        // Without the version in the name, and without previous files: what would be by default, and what is instead. A narrow window, the dark theme, Arabic.
+        const string added = "В эту же папку программа будет добавлять новые файлы", off = "После каждого сохранения новый файл заменяет прежний. По умолчанию программа хранит прежние файлы как копии, сейчас это выключено в настройках.", none = "По умолчанию программа после каждого сохранения добавляет новый файл, а прежние хранит как копии. Сейчас это выключено в настройках.";
+        foreach (var (layout, drawn, text) in new[] { (new WindowLayout { VersionInFileName = false }, "False 2 True копии, выключены", none), (new WindowLayout { KeepPastFiles = false }, "True 2 True по умолчанию, выключено", off), (new WindowLayout { PastFiles = 1 }, "True 1 False потом", added) })
         {
-            Layout = layout; shows.Add(place => { Assert(place.Drawn == "Документы Personal " + drawn && place.Text.Contains("новые файлы") == drawn.EndsWith('1'), "the picture: " + place.Drawn); place.Picture("create-where-" + drawn.Replace(' ', '-')); Click(place.Cancel); return null; }); Try();
+            Layout = layout; shows.Add(place => { Assert(place.Drawn == "Документы Personal " + drawn && new[] { added, off, none }.All(one => place.Text.Contains(one) == (one == text)), "other settings: " + place.Drawn + " " + place.Text); place.Picture("create-where-" + drawn[..6].Replace(' ', '-')); Click(place.Cancel); return null; }); Try();
         }
         Layout = new WindowLayout(); width = 434; shows.Add(place => { place.Picture("create-where-narrow"); Click(place.Cancel); return null; }); Try(); width = 640;
         Themes("nord"); shows.Add(place => { place.Picture("create-where-dark"); Click(place.Cancel); return null; }); Try(); Themes("green");
@@ -188,7 +189,11 @@ internal sealed class FirstOpeningTests(Window window, FrameworkElement view, st
             foreach (double wide in new[] { 640.0, 434 })
             {
                 Call("SetLanguage", language); width = wide;
-                shows.Add(place =>
+                foreach (var other in new[] { new WindowLayout { VersionInFileName = false }, new WindowLayout { KeepPastFiles = false } })
+                {
+                    Layout = other; shows.Add(place => { place.Lay(); Languages(place.Frame, language, $"create {language} {wide}, turned off", problems, "Personal|Документы"); if (language is 5 or 8) place.Picture($"create-off-{(other.KeepPastFiles ? "version" : "copies")}-{language}-{wide}"); Click(place.Cancel); return null; }); Try();
+                }
+                Layout = new WindowLayout(); shows.Add(place =>
                 {
                     double height = place.Height; Languages(place.Frame, language, $"create {language} {wide}", problems, "Personal|Документы"); if (language == 5) place.Picture("create-where-arabic" + (wide < 600 ? "-narrow" : ""));
                     foreach (string typed in new[] { "", "a:b", "con" }) { place.Name.Text = typed; Assert(place.Height == height && place.Error.Length > 0, $"the height in the language {language}, {wide}"); Languages(place.Frame, language, $"create {language} {wide} “{typed}”", problems, "Personal|Документы"); }
@@ -224,7 +229,7 @@ internal sealed class FirstOpeningTests(Window window, FrameworkElement view, st
         // Only what is on is told of: in the words and on the pictures.
         string[] Steps(WindowLayout layout) { Layout = layout; Open(path); var all = new List<string>(); for (int n = 0; ; n++) { all.Add(Text()); string at = Title(); Press(Key.Right); if (Title() == at) break; } return [.. all]; }
         string[] steps = Steps(new WindowLayout { PastFiles = 10, KeepHistory = false, KeepCopy = true, CopyFolder = Path.Combine(root, "Stick") });
-        Assert(steps.Length == 4 && steps[1].Contains("10 предыдущих остаются") && steps[1].Contains("2 из 4") && steps[3].Contains("|Корзина включена: удалённую запись можно вернуть. Тему и шрифт выберите под себя.|") && !steps.Any(text => text.Contains("облако") || text.Contains("История")), "other settings: " + string.Join("\n", steps)); Shot("settings-no-history"); Press(Key.Left); Press(Key.Left); Shot("settings-10-files");
+        Assert(steps.Length == 4 && steps[1].Contains("10 предыдущих остаются") && steps[1].Contains("2 из 4") && steps[3].Contains("|Корзина включена: удалённую запись можно вернуть. Тему и шрифт выберите под себя.|") && !steps.Any(text => text.Contains("облако") || text.Contains("История")), "other settings: " + string.Join("\n", steps)); Shot("settings-no-history"); Press(Key.Left); Press(Key.Left); Shot("settings-10-files"); Assert((int)Its(Of(Told!, "picture")!, "Saves")! == 4, "the picture for ten previous files is not the one for three");
         steps = Steps(new WindowLayout { VersionInFileName = false, BasketDays = 0 }); Assert(steps.Length == 4 && !steps.Any(text => text.Contains("новый файл") || text.Contains("орзин")) && steps[3].Contains("|История включена: прежний пароль можно вернуть."), "no versions in the name: " + string.Join("\n", steps));
         steps = Steps(new WindowLayout { PastFiles = 1, KeepHistory = false, BasketDays = 0 }); Assert(steps.Length == 5 && steps[1].Contains("Один предыдущий остаётся в той же папке, более старый удаляется.") && steps[4].StartsWith("Настройте вид под себя|"), "one file: " + string.Join("\n", steps)); Press(Key.Left); Press(Key.Left); Press(Key.Left); Shot("settings-1-file");
 

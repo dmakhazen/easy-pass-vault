@@ -75,10 +75,11 @@ public abstract class DrawnPicture : FrameworkElement
     protected void Circle(double x, double y, double radius, Brush fill, Brush? line = null, double thickness = 1) => to.DrawEllipse(fill, line is null ? null : new Pen(line, thickness), new Point(x, y), radius, radius);
     protected void Fill(string data, Brush fill, Brush? line = null, double thickness = 1) => to.DrawGeometry(fill, line is null ? null : new Pen(line, thickness) { LineJoin = PenLineJoin.Round }, Shape(data));
 
-    protected void Stroke(string data, Brush line, double thickness, bool round = true)
+    /// <param name="dash">The length of the dashes and of the gaps between them; 0 for a whole line.</param>
+    protected void Stroke(string data, Brush line, double thickness, bool round = true, double dash = 0)
     {
         var cap = round ? PenLineCap.Round : PenLineCap.Flat;
-        to.DrawGeometry(null, new Pen(line, thickness) { StartLineCap = cap, EndLineCap = cap, LineJoin = round ? PenLineJoin.Round : PenLineJoin.Miter }, Shape(data));
+        to.DrawGeometry(null, new Pen(line, thickness) { DashStyle = dash > 0 ? new DashStyle([dash / thickness], 0) : DashStyles.Solid, DashCap = PenLineCap.Flat, StartLineCap = cap, EndLineCap = cap, LineJoin = round ? PenLineJoin.Round : PenLineJoin.Miter }, Shape(data));
     }
 
     /// <summary>The same shapes are drawn again in every frame of a moving picture.</summary>
@@ -103,10 +104,20 @@ public abstract class DrawnPicture : FrameworkElement
         double width = shown.WidthIncludingTrailingWhitespace, room = Units.Width - 4 - x;
         if (side == Side.Left && within == 0 && width > room) { shown.MaxTextWidth = room; shown.MaxLineCount = 1; shown.Trimming = TextTrimming.CharacterEllipsis; }
         double left = side switch { Side.Middle => x - width / 2, Side.Right => x - width, _ => x };
-        // Such a text is given the place of its right end.
-        if (IsFromRight(text)) left += shown.MaxTextWidth > 0 ? shown.MaxTextWidth : width;
+        // Such a text is given the place of its right end, but with a width of the lines that of their left one.
+        if (IsFromRight(text) && shown.MaxTextWidth == 0) left += width;
         to.DrawText(shown, new Point(left, baseline - shown.Baseline));
         return width;
+    }
+
+    /// <summary>Words on several lines, to the right of <paramref name="x"/> and with <paramref name="y"/> in the middle. A long word makes all of them smaller.</summary>
+    protected void WriteLines(double x, double y, string text, double size, double within)
+    {
+        var shown = Written(text, size, false, null, null);
+        if (shown.MinWidth > within) shown = Written(text, size * within / shown.MinWidth * .99, false, null, null);
+        shown.MaxTextWidth = within;
+        // Lines read from the right end at the right side of their width: the room left over there is taken back.
+        to.DrawText(shown, new Point(IsFromRight(text) ? x - (within - shown.Width) : x, y - shown.Height / 2));
     }
 
     /// <summary>Words with Arabic letters are read from the right, also when a Latin word or a number stands among them.</summary>

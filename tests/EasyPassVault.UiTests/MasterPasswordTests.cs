@@ -123,17 +123,19 @@ internal sealed class MasterPasswordTests(Window window, FrameworkElement view, 
             // One reason; bad ones are red, good ones green. The window keeps its height.
             foreach (var (typed, title, text, back, bars) in new[]
             {
-                ("Kp7w!x", "Ненадёжный пароль", "Можно подобрать за 34 дня|Всего 6 символов. Лучше от 12.", "BadBack", 2), ("Qwerty123456", "Ненадёжный пароль", "Можно подобрать быстро|В нём популярное слово или ряд клавиш. Такие пробуют первыми.", "BadBack", 1),
-                ("Vesna-Sochi2026", "Ненадёжный пароль", "Можно подобрать быстро|Обычное слово с цифрами. Такие пароли легко угадать.", "BadBack", 1), ("aaaaaaaaaaaa", "Ненадёжный пароль", "Можно подобрать быстро|Почти все символы одинаковые.", "BadBack", 1),
+                ("Kp7w!x", "Ненадёжный пароль", "Можно подобрать за 34 дня|Всего 6 символов. Лучше от 12.", "BadBack", 2), ("Qwerty123456", "Ненадёжный пароль", "Можно подобрать меньше чем за секунду|Добавьте ещё 10 случайных символов.", "BadBack", 1),
+                ("P@ssw0rd2026", "Ненадёжный пароль", "Можно подобрать меньше чем за секунду|Добавьте ещё 10 случайных символов.", "BadBack", 1), ("Vesna-Sochi2026", "Ненадёжный пароль", "Можно подобрать за 5 минут|Добавьте ещё 8 случайных символов.", "BadBack", 1),
+                ("aaaaaaaaaaaa", "Ненадёжный пароль", "Можно подобрать меньше чем за секунду|Добавьте ещё 11 случайных символов.", "BadBack", 1), ("kp7Rw2xQ9aaaa", "Средний пароль", "Добавьте ещё 2 случайных символа.", "Panel", 3),
                 ("582039174625", "Ненадёжный пароль", "Можно подобрать за 46 дней|Одни цифры. Добавьте буквы и символы.", "BadBack", 2), ("kq", "Ненадёжный пароль", "Можно подобрать меньше чем за секунду|Всего 2 символа. Лучше от 12.", "BadBack", 1),
-                ("kp7Rw2xQ9m!", "Средний пароль", "Всего 11 символов. Лучше от 12.", "Panel", 3), ("kqzvwxbhdfnr", "Средний пароль", "Можно подобрать за 12 тыс. лет|Время верно для случайного пароля.", "Panel", 3),
-                ("kqzvwxbhdfnrjt", "Хороший пароль", "Время верно для случайного пароля.", "GoodBack", 4), ("kp7Rw2xQ9m!Tz4", "Отличный пароль", "Можно подобрать за 615 трлн лет|Время верно для случайного пароля.", "GoodBack", 5)
+                ("kp7Rw2xQ9m!", "Средний пароль", "Всего 11 символов. Лучше от 12.", "Panel", 3), ("kqztwxbhdfnr", "Средний пароль", "Можно подобрать за 12 тыс. лет|Время верно для случайного пароля.", "Panel", 3),
+                ("kqztwxbhdfnrjt", "Хороший пароль", "Время верно для случайного пароля.", "GoodBack", 4), ("kp7Rw2xQ9m!Tz4", "Отличный пароль", "Можно подобрать за 615 трлн лет|Время верно для случайного пароля.", "GoodBack", 5),
+                ("Masha1990!kp7Rw2xQ9m", "Отличный пароль", "Можно подобрать за 6,5 трлн лет|Время верно для случайного пароля.", "GoodBack", 5)
             })
             {
                 form.First.Password = typed; string words = form.Text; bool bad = back == "BadBack";
                 Assert(form.Title == title && words.Contains(text) && form.Back == Paint(back) && form.IsMarked == bad && form.Bars.Count(bar => bar != Paint("StrengthTrack")) == bars, $"“{typed}”: {words}");
                 Assert(Math.Abs(form.Shown.Frame.ActualHeight - height) < 0.5, $"“{typed}” changes the height of the window: {height} → {form.Shown.Frame.ActualHeight}");
-                if (typed is "Kp7w!x" or "Vesna-Sochi2026" or "kqzvwxbhdfnr" or "kp7Rw2xQ9m!Tz4") form.Shown.Picture("create-" + typed.Length + (bad ? "-bad" : ""));
+                if (typed is "Kp7w!x" or "Vesna-Sochi2026" or "kqztwxbhdfnr" or "Masha1990!kp7Rw2xQ9m" or "kp7Rw2xQ9m!Tz4") form.Shown.Picture("create-" + typed.Length + (bad ? "-bad" : ""));
             }
 
             // A short and bad password is taken. Nothing but an empty one and another repeated one is not.
@@ -212,7 +214,7 @@ internal sealed class MasterPasswordTests(Window window, FrameworkElement view, 
                 Create(form =>
                 {
                     titles.Add(form.Window.Title); form.Shown.Lay(); double height = form.Shown.Frame.ActualHeight;
-                    foreach (string typed in new[] { "", "Kp7w!x", "Qwerty123456", "kp7Rw2xQ9m!Tz4" })
+                    foreach (string typed in new[] { "", "Kp7w!x", "Qwerty123456", "kp7Rw2xQ9m!Tz4", "Masha1990!kp7Rw2xQ9m" })
                     {
                         form.First.Password = typed; form.Second.Password = typed.Length > 0 ? "zz" : ""; Look(form.Shown, $"create-{size}-{typed.Length}");
                         Assert(Math.Abs(form.Shown.Frame.ActualHeight - height) < 0.5, $"language {language}, {size}: “{typed}” changes the height of the window: {height} → {form.Shown.Frame.ActualHeight}");
@@ -243,6 +245,8 @@ internal sealed class MasterPasswordTests(Window window, FrameworkElement view, 
         }
         foreach (var (code, seconds, wanted) in new[] { ("ru", 1, "Можно подобрать за 1 секунду"), ("ru", 21 * 60, "Можно подобрать за 21 минуту"), ("ru", 2 * 3600, "Можно подобрать за 2 часа"), ("ar", 2 * year, "يمكن تخمينها خلال سنتين") })
         { Call("SetLanguage", Array.IndexOf(codes, code)); object words = Call("get_PasswordWords")!; string told = (string)words.GetType().GetMethod("Within")!.Invoke(words, [seconds])!; Assert(told == wanted, $"{code}, {seconds}: “{told}” and not “{wanted}”"); }
+        foreach (var (code, count, wanted) in new[] { ("ru", 1, "1 случайный символ"), ("ru", 4, "4 случайных символа"), ("ru", 11, "11 случайных символов"), ("en", 1, "1 random character"), ("ar", 2, "حرفين عشوائيين"), ("ar", 3, "3 أحرف عشوائية") })
+        { Call("SetLanguage", Array.IndexOf(codes, code)); object words = Call("get_PasswordWords")!; string told = (string)words.GetType().GetMethod("RandomCharacters")!.Invoke(words, [count])!; Assert(told == wanted, $"{code}, {count}: “{told}” and not “{wanted}”"); }
         foreach (var (code, count, wanted) in new[] { ("ru", 0, "0 символов"), ("ru", 21, "21 символ"), ("ru", 12, "12 символов"), ("ru", 23, "23 символа"), ("en", 1, "1 character"), ("fr", 0, "0 caractère"), ("ar", 1, "1 حرف"), ("ar", 2, "حرفان"), ("ar", 10, "10 أحرف"), ("ar", 12, "12 حرفًا") })
         { Call("SetLanguage", Array.IndexOf(codes, code)); object words = Call("get_PasswordWords")!; string told = (string)words.GetType().GetMethod("Characters")!.Invoke(words, [count])!; Assert(told == wanted, $"{code}, {count}: “{told}” and not “{wanted}”"); }
 

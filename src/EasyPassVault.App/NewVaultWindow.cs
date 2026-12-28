@@ -45,7 +45,10 @@ internal sealed class NewVaultWindow : Window
         var title = new TextBlock { Text = T("Где хранить файл с паролями?"), FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap };
         parts.Children.Add(title);
         string about = T("Все пароли лежат в одном зашифрованном файле.");
-        if (versions && nextFiles > 0) about += " " + T("В эту же папку программа будет добавлять новые файлы после каждого сохранения.");
+        // By default files are added. Whoever has turned that off is reminded of it, and told what happens instead.
+        about += " " + T(!versions ? "По умолчанию программа после каждого сохранения добавляет новый файл, а прежние хранит как копии. Сейчас это выключено в настройках."
+            : nextFiles > 0 ? "В эту же папку программа будет добавлять новые файлы после каждого сохранения."
+            : "После каждого сохранения новый файл заменяет прежний. По умолчанию программа хранит прежние файлы как копии, сейчас это выключено в настройках.");
         parts.Children.Add(new TextBlock { Text = about, FontSize = 15, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 16) });
 
         parts.Children.Add(new TextBlock { Text = T("Папка"), Margin = new Thickness(0, 0, 0, 5) });
@@ -165,7 +168,7 @@ internal sealed class NewVaultWindow : Window
         bool focused = next.IsKeyboardFocused;
         next.IsEnabled = problem == NewVaultProblem.None;
         if (focused && !next.IsEnabled) FocusProblem();
-        picture.Show(shown, NewVaultFolder.NameOf(name.Text), versions, versions ? nextFiles : 0, T("сейчас"), T("потом"));
+        picture.Show(shown, NewVaultFolder.NameOf(name.Text), versions, versions ? nextFiles : 0, T("сейчас"), T(!versions ? "копии, выключены" : nextFiles > 0 ? "потом" : "по умолчанию, выключено"));
     }
 
     private void FocusProblem()

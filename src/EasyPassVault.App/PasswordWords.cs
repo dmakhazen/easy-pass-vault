@@ -13,6 +13,7 @@ internal sealed class PasswordWords(Func<string, string> translate, CultureInfo 
 
     public string T(string text) => translate(text);
     public string Characters(int count) => Count(count, "{0} символ", "{0} символа@@2", "{0} символа", "{0} символов");
+    public string RandomCharacters(int count) => Count(count, "{0} случайный символ", "{0} случайных символа@@2", "{0} случайных символа", "{0} случайных символов");
     /// <summary>The name of a set of characters; a few signs stand for all of them.</summary>
     public string Set(string name) => T(name) + (name.EndsWith('#') ? "…" : "");
     public string Whole(double number) => number.ToString("N0", culture);
