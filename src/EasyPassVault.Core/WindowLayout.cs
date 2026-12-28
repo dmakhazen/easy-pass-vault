@@ -8,6 +8,7 @@ public enum SaveView { Button, Steps }
 /// Window geometry, the settings, list order and the recently opened vault files remembered between runs.
 /// Never vault contents or secrets: of a vault only its full path, the time it was opened and its version number are kept,
 /// and of its copy on another disk the folder, the name, the version, the time and the hash of the encrypted file.
+/// Apart from that, the numbers of the vaults that were introduced: see <see cref="IntroducedVaults"/>.
 /// Units are WPF device-independent pixels.
 /// </summary>
 public sealed record WindowLayout
@@ -74,6 +75,11 @@ public sealed record WindowLayout
     public string? CopyFolder { get; init; }
     public VaultCopyList Copies { get; init; } = VaultCopyList.Empty;
     public RecentVaultList RecentVaults { get; init; } = RecentVaultList.Empty;
+    /// <summary>The vaults whose first opening was told about, the latest first, with spaces between them. Of each only the number of its root folder,
+    /// which is a random one and says nothing of what is inside.</summary>
+    public string IntroducedVaults { get; init; } = "";
+    public const int MaxIntroducedVaults = 100;
+    private const int VaultNumberLength = 32;
     /// <summary>Password generator length and character sets; the generated password is never stored.</summary>
     public PasswordOptions Generator { get; init; } = new();
 
@@ -118,9 +124,16 @@ public sealed record WindowLayout
             KeepCopy = KeepCopy && VaultCopyList.CleanFolder(CopyFolder) is not null, CopyFolder = VaultCopyList.CleanFolder(CopyFolder),
             Copies = Copies ?? VaultCopyList.Empty,
             RecentVaults = (RecentVaults ?? RecentVaultList.Empty).Normalize(),
+            IntroducedVaults = Known(IntroducedVaults),
             Generator = (Generator ?? new()).Normalize()
         };
     }
+
+    public bool IsIntroduced(string vault) => vault.Length > 0 && IntroducedVaults.Split(' ').Contains(vault, StringComparer.OrdinalIgnoreCase);
+    /// <summary>The oldest marks make room for the new one.</summary>
+    public WindowLayout WithIntroduced(string vault) => this with { IntroducedVaults = Known(vault + " " + IntroducedVaults) };
+    private static string Known(string? vaults) => string.Join(' ', (vaults ?? "").Split(' ').Where(vault => vault.Length == VaultNumberLength && vault.All(char.IsAsciiHexDigit))
+        .Distinct(StringComparer.OrdinalIgnoreCase).Take(MaxIntroducedVaults));
 
     /// <summary>Shrinks the folder and list areas so the editor keeps its minimum width.</summary>
     public static (double Folders, double List) FitColumns(double total, double folders, double list)

@@ -324,7 +324,7 @@ public partial class MainWindow
             Line(set.Folder, TextBrush, bold: true);
             var last = now.Disk && session is not null ? layout.Copies.Find(session.FilePath, set.Folder) : null;
             Line(last is { Name.Length: > 0 } ? WithNumber(T("Последняя копия: {0}, {1}"), NumberOf(session!, last.Version)).Replace("{1}", When(last.WrittenUtc)) : T("Копия запишется после следующего сохранения"), QuietInk);
-            if (VaultDrive() is { } vault && VaultCopying.SameDrive(vault, set.Folder)) Line(T("Это тот же диск, что и у хранилища. Если он сломается, пропадут оба файла"), WarningBrush);
+            if (VaultDrive() is { } vault && VaultCopying.SameDrive(vault, set.Folder)) Line(T("Это тот же диск, что и у хранилища. При поломке диска пропадут оба файла, если эту папку не синхронизирует облако"), WarningBrush);
         }
         var choose = new Button { Tag = "folder", Content = T("Выбрать папку"), FontSize = 13, Padding = new Thickness(11, 5, 11, 5), Margin = new Thickness(0) };
         choose.Click += (_, _) => { if (VaultCopyList.CleanFolder(chooseCopyFolder()) is { } folder) Choose(d => d with { Folder = folder }); };

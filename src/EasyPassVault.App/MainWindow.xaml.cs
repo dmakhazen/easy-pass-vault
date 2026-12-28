@@ -57,6 +57,8 @@ public partial class MainWindow : Window
         InitUpdate();
         InitFormats();
         InitAutoClose();
+        InitNewVault();
+        tellNewer = name => MessageBox.Show(this, T("Это не последняя версия хранилища. В папке есть более новая: {0}.").Replace("{0}", name), "easy-pass-vault", MessageBoxButton.OK, MessageBoxImage.Warning);
         RestoreWindowLayout();
         InitFont();
         InitLook();
@@ -65,6 +67,7 @@ public partial class MainWindow : Window
         PreviewKeyDown += async (_, e) =>
         {
             if (saving) { e.Handled = e.Key != Key.System; return; } // Nothing covers the window, so the keys are stopped here.
+            if (IntroductionOpen && (IntroductionKey(e) || e.Key != Key.L)) return; // Of the keys of the vault only "Close vault" works under it.
             if (busy || AskOpen || Keyboard.Modifiers != ModifierKeys.Control) return;
             if (UpdateOpen) return;
             if (SettingsOpen) // Only its own keys work, and "Close vault", which asks about the settings first.
@@ -123,9 +126,11 @@ public partial class MainWindow : Window
     private void ShowError(string message)
     { ShowBusy(null); Status.Text = T("Операция не выполнена."); reportError(message); }
 
-    private string? Prompt(string title, string label, bool secret = false, bool confirm = false, string initial = "", string untouched = "", Action<string>? again = null)
+    private string? Prompt(string title, string label, bool secret = false, bool confirm = false, string initial = "", string untouched = "", Action<string>? again = null) =>
+        Ask(new PromptWindow(this, title, label, T, secret, confirm, initial, PasswordWords, OpenPasswordHelp) { Untouched = untouched }, secret, again);
+
+    private string? Ask(PromptWindow window, bool secret, Action<string>? again = null)
     {
-        var window = new PromptWindow(this, title, label, T, secret, confirm, initial, PasswordWords, OpenPasswordHelp) { Untouched = untouched };
         openPrompt = again is null ? null : (window, again);
         openSecret = secret ? window : null;
         bool? accepted = showPrompt(window);
@@ -134,6 +139,9 @@ public partial class MainWindow : Window
         string? value = accepted == true ? window.Value : null;
         window.Clear(); return value;
     }
+
+    // A field, so the tests need no window.
+    private Action<string> tellNewer = null!;
 
     private async void OpenClick(object sender, RoutedEventArgs e)
     {
@@ -149,6 +157,7 @@ public partial class MainWindow : Window
     {
         VaultSession? opened = null;
         string? newer = null;
+        introductionDue = false;
         int known = Math.Max(VaultVersions.Parse(path).Number, layout.RecentVaults.FirstOrDefault(item => RecentVaultList.Same(item.Path, Path.GetFullPath(path)))?.Version ?? 0);
         IReadOnlyList<VaultSession> past = [];
         if (!await Run(T("Открываю…"), () =>
@@ -163,26 +172,11 @@ public partial class MainWindow : Window
         })) return false;
         if (opened is null) { ShowDamaged(new(Path.GetFullPath(path), known, past)); return true; }
         session = opened; EnterWorkspace();
-        if (newer is not null)
-            MessageBox.Show(this, T("Это не последняя версия хранилища. В папке есть более новая: {0}.")
-                .Replace("{0}", Path.GetFileName(newer)), "easy-pass-vault", MessageBoxButton.OK, MessageBoxImage.Warning);
+        introductionDue = newer is null;
+        if (newer is not null) tellNewer(Path.GetFileName(newer));
         TellAboutFormat();
+        Introduce();
         return true;
-    }
-
-    private async void CreateClick(object sender, RoutedEventArgs e)
-    {
-        var dialog = new SaveFileDialog { Filter = "KeePass (*.kdbx)|*.kdbx", DefaultExt = ".kdbx", FileName = "Personal.kdbx", OverwritePrompt = false };
-        if (dialog.ShowDialog(this) != true) return;
-        string path;
-        try { path = VaultVersions.FirstPath(dialog.FileName, layout.VersionInFileName); }
-        catch (VaultException ex) { ShowError(TranslateError(ex.Message)); return; }
-        if (File.Exists(path)) { ShowError(T("Файл уже существует. Выберите другое имя; существующее хранилище не перезаписано.")); return; }
-        string? password = Prompt(T("Новое хранилище"), T("Придумайте главный пароль. Восстановить забытый пароль нельзя."), true, true);
-        if (password is null) return;
-        VaultSession? created = null;
-        if (await Run(T("Сохраняю и шифрую…"), () => created = VaultSession.Create(path, password)))
-        { session = created; EnterWorkspace(); }
     }
 
     private void EnterWorkspace()
@@ -793,6 +787,7 @@ public partial class MainWindow : Window
         foreach (var menu in new[] { MainMenu, FolderMenu, TextMenu, OtpMenu }) menu.IsOpen = false;
         MarkupHelp.IsOpen = false;
         LeaveUpdateOverVault();
+        CloseIntroduction();
         CloseLook();
         ClearBasket();
         CloseVaultSize();

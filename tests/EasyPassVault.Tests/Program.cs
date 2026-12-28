@@ -2126,6 +2126,8 @@ try
     });
     Test("master password: what is said about it", MasterPasswordTests.Judged);
     Test("master password: times, the generator", MasterPasswordTests.TimesAndGenerator);
+    Test("first opening: the steps and the marks", () => FirstOpeningTests.Steps(root));
+    Test("new vault: the folder and the name", () => FirstOpeningTests.Folder(root));
     Test("themes: every colour has a name, a value in each theme, and no number elsewhere in the code", ThemeTests.Run);
     Test("what takes up the space in the file of a vault", () => VaultSizeTests.Run(root, password));
     if (parts.OnlyList) { parts.TellCount(); Directory.Delete(root, recursive: true); return; }

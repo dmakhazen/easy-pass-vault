@@ -151,12 +151,14 @@ internal static class Program
             // The mouse of whoever works at the computer is not a use of the program under test.
             Set("mousePlace", (Func<Point?>)(() => null));
             // No dialog comes to the screen: one that a check did not expect is a mistake, not a window that waits for somebody. GitHub is not asked.
-            foreach (string dialog in new[] { "confirm", "confirmDropping", "askYesNo", "showPrompt", "showVersionsWindow", "showAttachmentWindow", "pickAttachmentFiles", "pickAttachmentTarget", "pickImportFile", "pickOtpPicture", "chooseFolder", "chooseCopyFolder" })
+            foreach (string dialog in new[] { "confirm", "confirmDropping", "askYesNo", "showPrompt", "showNewVault", "chooseVaultFolder", "tellNewer", "showVersionsWindow", "showAttachmentWindow", "pickAttachmentFiles", "pickAttachmentTarget", "pickImportFile", "pickOtpPicture", "chooseFolder", "chooseCopyFolder" })
             {
                 var type = window.GetType().GetField(dialog, BindingFlags.NonPublic | BindingFlags.Instance)!.FieldType; var invoke = type.GetMethod("Invoke")!;
                 Set(dialog, System.Linq.Expressions.Expression.Lambda(type, System.Linq.Expressions.Expression.Throw(System.Linq.Expressions.Expression.Constant(new InvalidOperationException("A dialog nobody answers: " + dialog)), invoke.ReturnType),
                     invoke.GetParameters().Select(argument => System.Linq.Expressions.Expression.Parameter(argument.ParameterType))).Compile());
             }
+            // What is told at the first opening would lie over every new vault: only its own checks (FirstOpeningTests) turn it on. Pictures are finished at once.
+            Assert((bool)Get("introduces")!, "The program does not tell anything at the first opening"); Set("introduces", false); Set("picturesMove", (Func<bool>)(() => false));
             Set("newUpdateClient", (Func<UpdateClient>)(() => new UpdateClient(new UpdateSource(new Uri("http://127.0.0.1:1/none"), _ => true), "", TimeSpan.FromSeconds(3))));
             Control<TextBox>("Search").TextChanged += (_, _) => { if (Ui.WaitsForSearch) Await((Task)Get("formerTask")!); };
             Assert(new WindowLayout() is { VersionInFileName: true, KeepPastFiles: true, PastFiles: 3 }, "The version in the name or past files are off by default");
@@ -213,7 +215,7 @@ internal static class Program
             [
                 ("restore", () => RestoreTests.Run(ui)), ("undo", () => UndoTests.Run(ui)), ("fixes", () => FixesTests.Run(ui)), ("search", () => SearchTests.Run(ui)),
                 ("passwords", () => { PasswordTests.Run(ui); new MasterPasswordTests(window, view, Own("master-password"), password).Run(); }), ("versions", () => HistoryTests.Run(ui)), ("seams-old", () => SeamTests.Run(ui)),
-                ("start", () => StartTests.Run(window, view, Own("start"))),
+                ("start", () => { StartTests.Run(window, view, Own("start")); new FirstOpeningTests(window, view, Own("first-opening"), password).Run(); }),
                 ("update", () => UpdateUiTests.Run(window, view, Own("update"))),
                 ("folders", () => FolderLookTests.Run(window, view, Own("folders"))),
                 ("size", () => new VaultSizeWindowTests(window, view, Own("size"), password).Run()),

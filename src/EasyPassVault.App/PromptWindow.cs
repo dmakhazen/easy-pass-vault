@@ -10,6 +10,7 @@ internal sealed class PromptWindow : Window
     private readonly PasswordBox repeat = new();
     private readonly TextBox text = new();
     private readonly MasterPasswordView? creation;
+    private readonly Button cancel;
     public string Value => secret ? password.Password : text.Text;
     /// <summary>What the field had before the user typed; closing the vault by time keeps only what was typed.</summary>
     public string Untouched { get; init; } = "";
@@ -30,7 +31,7 @@ internal sealed class PromptWindow : Window
         text.Text = initial;
         var error = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 10, 0, 0) };
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 14, 0, 0) };
-        var cancel = new Button { Content = T("Отмена"), IsCancel = true };
+        cancel = new Button { Content = T("Отмена"), IsCancel = true };
         var ok = new Button { Content = confirm ? T("Создать") : T("Продолжить"), IsDefault = true };
         buttons.Children.Add(cancel); buttons.Children.Add(ok);
         if (confirm)
@@ -71,6 +72,13 @@ internal sealed class PromptWindow : Window
         };
         Loaded += (_, _) => { if (creation is not null) creation.FocusFirst(); else if (secret) password.Focus(); else { text.Focus(); text.SelectAll(); } };
     }
+
+    /// <summary>"Back" stands in the place of "Cancel": the window before this one comes again. Esc does the same, the cross gives up everything.</summary>
+    public void OfferBack(string text) { cancel.Content = text; cancel.Click += (_, _) => WentBack = true; }
+    public bool WentBack { get; private set; }
+    /// <summary>The password that was typed before the vault could not be made.</summary>
+    public void Put(string typed) { password.Password = typed; repeat.Password = typed; }
+
     /// <summary>A password is typed here.</summary>
     public bool HasSecret => secret && password.SecurePassword.Length + repeat.SecurePassword.Length > 0;
     public void Clear() { password.Clear(); repeat.Clear(); text.Clear(); creation?.Hide(); }

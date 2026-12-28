@@ -238,6 +238,7 @@ public partial class MainWindow
         (updateFocusBefore ?? MenuButton).Focus();
         updateFocusBefore = null;
         FocusWelcomePassword(); // The vault may have been closed meanwhile.
+        Introduce(); // It waited for the question about the format.
     }
 
     /// <summary>The vault is being closed. A download has nothing of it and goes on; every other view goes away.</summary>

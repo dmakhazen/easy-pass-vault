@@ -1438,6 +1438,8 @@
     </Border>
    </Grid>
   </Grid>
+  <!-- The first opening of a vault (window-onboarding-final.html): built by IntroductionView, shown by MainWindow.Introduction.cs. -->
+  <Grid x:Name="IntroductionLayer" Visibility="Collapsed" Background="{StaticResource DialogShade}" KeyboardNavigation.TabNavigation="Cycle" KeyboardNavigation.ControlTabNavigation="Cycle"/>
   <!-- A question about the basket. The safe answer comes first and has the focus. -->
   <Grid x:Name="AskLayer" Visibility="Collapsed" Background="{StaticResource DialogShade}" KeyboardNavigation.TabNavigation="Cycle" KeyboardNavigation.ControlTabNavigation="Cycle" PreviewKeyDown="AskKeyDown">
    <Border x:Name="AskBox" MaxWidth="400" Margin="14" VerticalAlignment="Center" Background="{x:Static local:Paint.Popup}" CornerRadius="12" Padding="22,20,22,18">

@@ -99,6 +99,8 @@ public partial class MainWindow
         if (busy || session is not { CanUpgrade: true } vault) return;
         CloseUpdate();
         updateFocusBefore = null;
+        bool due = introductionDue;
+        introductionDue = false; // Not over the reasons why the update did not work: then it comes with the next opening.
         await SaveVault(null, upgrade: true);
         if (vault.CanUpgrade || session != vault) return;
         // If an older file ever takes its place again, the question comes again.
@@ -112,6 +114,8 @@ public partial class MainWindow
         ForgetEditorUndo(); // Ctrl+Z would take the date back out of its field.
         RefreshSettings();
         Status.Text = said;
+        introductionDue = due;
+        Introduce();
     }
 
     private void ShowFormatOffer(VaultSession vault)

@@ -51,16 +51,16 @@
         "id": "Dalam format baru, nomor versi ditambahkan ke nama berkas, salinan sebelumnya tetap ada di samping brankas, satu salinan lagi dapat ditulis ke disk lain"
       },
       {
-        "ru": "Подсказки о главном пароле при создании хранилища: длина, надёжность, время подбора и генератор",
-        "en": "Hints about the master password when you create a vault: length, strength, the time to guess it and a generator",
-        "zh": "创建密码库时提供主密码提示：长度、强度、破解所需时间和生成器",
-        "hi": "वॉल्ट बनाते समय मास्टर पासवर्ड के बारे में सुझाव: लंबाई, मज़बूती, खोजने में लगने वाला समय और जनरेटर",
-        "es": "Consejos sobre la contraseña maestra al crear una bóveda: longitud, seguridad, tiempo para adivinarla y un generador",
-        "ar": "تلميحات حول كلمة المرور الرئيسية عند إنشاء خزنة: الطول والقوة ووقت التخمين ومولّد",
-        "fr": "Conseils sur le mot de passe principal à la création d’un coffre : longueur, robustesse, temps nécessaire pour le trouver et générateur",
-        "bn": "ভল্ট তৈরির সময় মাস্টার পাসওয়ার্ড নিয়ে পরামর্শ: দৈর্ঘ্য, শক্তি, বের করতে লাগা সময় ও জেনারেটর",
-        "pt": "Dicas sobre a senha mestra ao criar um cofre: tamanho, força, tempo para descobri-la e um gerador",
-        "id": "Petunjuk tentang kata sandi utama saat membuat brankas: panjang, kekuatan, waktu untuk menebaknya, dan generator"
+        "ru": "Новое хранилище: выбор папки и названия, подсказки о главном пароле. При первом открытии программа показывает, как хранилище сохраняется",
+        "en": "A new vault: choosing the folder and the name, hints about the master password. At the first opening the program shows how the vault is saved",
+        "zh": "新建密码库：选择文件夹和名称，并提供主密码提示。首次打开时，程序会说明密码库如何保存",
+        "hi": "नया वॉल्ट: फ़ोल्डर और नाम का चुनाव, मास्टर पासवर्ड के बारे में सुझाव। पहली बार खोलने पर प्रोग्राम दिखाता है कि वॉल्ट कैसे सहेजा जाता है",
+        "es": "Nueva bóveda: elección de carpeta y nombre, consejos sobre la contraseña maestra. Al abrirla por primera vez, el programa muestra cómo se guarda",
+        "ar": "خزنة جديدة: اختيار المجلد والاسم وتلميحات عن كلمة المرور الرئيسية. عند الفتح لأول مرة يوضح البرنامج كيف تُحفظ الخزنة",
+        "fr": "Nouveau coffre : choix du dossier et du nom, conseils sur le mot de passe principal. À la première ouverture, le programme montre comment le coffre est enregistré",
+        "bn": "নতুন ভল্ট: ফোল্ডার ও নাম বাছাই, মাস্টার পাসওয়ার্ড নিয়ে পরামর্শ। প্রথমবার খোলার সময় প্রোগ্রাম দেখায় ভল্ট কীভাবে সংরক্ষিত হয়",
+        "pt": "Novo cofre: escolha da pasta e do nome, dicas sobre a senha mestra. Na primeira abertura, o programa mostra como o cofre é salvo",
+        "id": "Brankas baru: pilihan folder dan nama, petunjuk tentang kata sandi utama. Saat pertama dibuka, program menunjukkan cara brankas disimpan"
       },
       {
         "ru": "Срок действия у записей и у строк текста",

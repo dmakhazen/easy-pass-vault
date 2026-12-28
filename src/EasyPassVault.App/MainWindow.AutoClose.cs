@@ -105,7 +105,7 @@ public partial class MainWindow
     }
 
     /// <summary>The open vault, the decrypted copies of a damaged one, or a master password that is typed and not sent; null: nothing to protect.</summary>
-    private object? WatchedByTime => session ?? damagedVault ?? (RecentPassword.SecurePassword.Length > 0 || openSecret is { HasSecret: true } ? TypedPassword : null);
+    private object? WatchedByTime => session ?? damagedVault ?? (RecentPassword.SecurePassword.Length > 0 || openSecret is { HasSecret: true } || keptPassword is not null ? TypedPassword : null);
 
     /// <summary>False when the input comes too late and must not reach the window: its vault is about to be closed.</summary>
     private bool UseProgram(UserInput input)
@@ -184,6 +184,7 @@ public partial class MainWindow
     {
         RecentPassword.Clear();
         openSecret?.Clear(); // The window stays: whoever comes back types the password again.
+        keptPassword = null;
         (idleWatched, idle.Minutes) = (null, 0);
     }
 
