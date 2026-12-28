@@ -61,7 +61,7 @@
    <Border x:Name="Question" Visibility="Collapsed" Background="{x:Static local:Paint.ShadeQuestion}" CornerRadius="9" Padding="16" KeyboardNavigation.TabNavigation="Cycle" KeyboardNavigation.ControlTabNavigation="Cycle">
     <Border x:Name="QuestionBox" MaxWidth="470" HorizontalAlignment="Center" VerticalAlignment="Center" Background="{x:Static local:Paint.Popup}" CornerRadius="10" Padding="18,16">
      <Border.Effect><DropShadowEffect BlurRadius="30" ShadowDepth="10" Direction="270" Opacity="0.3" Color="{Binding Color, Source={x:Static local:Paint.ShadowSoft}}"/></Border.Effect>
-     <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+     <ScrollViewer local:ScrollRoom.IsKept="True" Margin="0,0,-14,0" VerticalScrollBarVisibility="Auto" Focusable="False">
       <StackPanel>
        <TextBlock x:Name="QuestionTitle" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,7"/>
        <TextBlock x:Name="QuestionText" TextWrapping="Wrap" LineHeight="20"/>

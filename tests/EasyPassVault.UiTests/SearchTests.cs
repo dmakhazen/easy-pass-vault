@@ -15,6 +15,7 @@ internal static class SearchTests
         Words(ui);
         Files(ui);
         Strip(ui);
+        Key(ui);
         Large(ui);
         ((SolidColorBrush)ui.Get("oldHeaderBrush")!).BeginAnimation(SolidColorBrush.ColorProperty, null); // Without a screen the flash of the header never ends by itself.
         ui.Layout = kept;
@@ -130,6 +131,41 @@ internal static class SearchTests
         ui.Close(); ui.Assert(Handled() is false, "Ctrl+F on the start screen");
 
         static Color Surface(Button button) => ((SolidColorBrush)((Border)button.Template.FindName("Surface", button)).Background).Color;
+    }
+
+    /// <summary>"Ctrl+F" in the three search fields: only while they are empty and without the caret, never on the hint, and the field keeps its size.</summary>
+    private static void Key(Ui ui)
+    {
+        var vault = ui.Create("search-key.kdbx"); string code = Ui.NewId();
+        vault.SaveChanges(new() { Items = [new(Ui.NewId(), vault.Folders[1].Id, ItemKind.Login, "Почта Example", "demo@example.com", "Demo-pass")], Codes = [new(code, new(code, "Банк Demo", "demo", OtpKey.Parse("BANKDEMOBANKDEMO")))] });
+        ui.Open(vault); var focused = (DependencyPropertyKey)typeof(UIElement).GetField("IsKeyboardFocusedPropertyKey", BindingFlags.NonPublic | BindingFlags.Static)!.GetValue(null)!; int hidden = 0, seen = 0;
+        void Look(string name, string where, bool picture)
+        {
+            double width = where.Contains("narrow") ? 404 : 1164; void Lay() { for (int n = 0; n < 2; n++) { ui.Settle(); ui.View.Measure(new Size(width, 721)); ui.View.Arrange(new Rect(0, 0, width, 721)); ui.View.UpdateLayout(); } }
+            var field = ui.Control<TextBox>(name); Lay(); var line = (FrameworkElement)field.Template.FindName("Empty", field); var hint = (TextBlock)field.Template.FindName("Hint", field); var key = (Border)field.Template.FindName("Key", field); var size = field.RenderSize; string at = $"{name}, {where}";
+            Rect Place(FrameworkElement part) => part.TransformToAncestor(field).TransformBounds(new Rect(part.RenderSize));
+            bool fits = key.Opacity == 1; if (fits) seen++; else hidden++;
+            ui.Assert(line.Visibility == Visibility.Visible && key.Visibility == Visibility.Visible && ((TextBlock)key.Child).Text == "Ctrl+F" && hint.Text == (string)field.Tag && hint.Text.Length > 0 && !line.IsHitTestVisible, at + ": an empty field");
+            var free = new TextBlock { Text = hint.Text, FontFamily = hint.FontFamily, FontSize = hint.FontSize }; free.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            ui.Assert(!fits || Place(hint).Right + 7.9 <= Place(key).Left && Place(key).Right <= size.Width - 5 && hint.ActualWidth >= free.DesiredSize.Width - .1, $"{at}: the key {Place(key)} is on the hint {Place(hint)}"); ui.Assert(fits || free.DesiredSize.Width + 8 + key.ActualWidth > line.ActualWidth, at + ": the key is gone although there is room");
+            ui.Assert(System.Windows.Automation.AutomationProperties.GetAcceleratorKey(field) == "Ctrl+F" && !System.Windows.Automation.Peers.UIElementAutomationPeer.CreatePeerForElement(key.Child).IsControlElement(), at + ": for a screen reader");
+            if (picture) ui.Shot($"key-{name}-{where}-1-empty", width, 721);
+            field.SetValue(focused, true); Lay(); ui.Assert(line.Visibility == Visibility.Visible && key.Visibility == Visibility.Hidden && field.RenderSize == size, at + ": with the caret"); if (picture) ui.Shot($"key-{name}-{where}-2-caret", width, 721);
+            field.Text = "demo"; Lay(); ui.Assert(line.Visibility == Visibility.Collapsed && field.ActualHeight == size.Height, at + ": with a text"); if (picture) ui.Shot($"key-{name}-{where}-3-text", width, 721);
+            field.ClearValue(focused); field.Text = ""; Lay(); ui.Assert(key.Visibility == Visibility.Visible && field.RenderSize == size, at + ": empty again");
+        }
+        foreach (bool narrow in new[] { false, true })
+        {
+            ui.Call("SetCompact", narrow);
+            for (int language = 0; language < 10; language++)
+                foreach (string theme in language == 0 ? new[] { "green", "nord" } : ["green"])
+                {
+                    ThemeAudit.Apply(theme); System.Windows.Documents.TextElement.SetForeground(ui.View, new SolidColorBrush(ThemeAudit.ColorOf(theme, "Text"))); ui.Call("SetLanguage", language); string where = $"{(narrow ? "narrow" : "wide")}-{theme}-{language}"; bool picture = language is 0 or 5;
+                    Look("Search", where, picture); ui.Call("OpenOtpSection"); Look("OtpSearch", where, picture); ui.Call("SelectFolder", ""); ui.Call("VaultHistoryClick", ui.Window, new RoutedEventArgs()); Look("HistorySearch", where, picture); ui.Call("CloseHistory");
+                }
+        }
+        ui.Assert(seen > 40 && hidden > 0, $"the key is seen {seen} times and hidden {hidden} times"); ThemeAudit.Apply(null); ui.View.ClearValue(System.Windows.Documents.TextElement.ForegroundProperty); ui.Call("SetLanguage", 0); ui.Call("SetCompact", false); ui.Close();
+        Console.WriteLine($"PASS WPF: Ctrl+F in the empty search fields (seen {seen} times, no room {hidden} times)");
     }
 
     /// <summary>Three thousand entries with attachments: a letter must not be felt.</summary>

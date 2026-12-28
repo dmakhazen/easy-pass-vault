@@ -54,7 +54,7 @@ internal static class FontFit
     public static Action? AfterChange;
 
     /// <summary>For the usual tests: nothing happens without the variable.</summary>
-    public static void Look(FrameworkElement view, string where, Action layOut) { ThemeAudit.Look(view, where); if (Chosen.Length > 0) Check(view, where, layOut, Chosen); }
+    public static void Look(FrameworkElement view, string where, Action layOut) { ThemeAudit.Look(view, where); ScrollTests.Look(view, where); if (Chosen.Length > 0) Check(view, where, layOut, Chosen); }
 
     public static void Report(string file)
     {

@@ -77,7 +77,7 @@ public static class Paint
 
     public static readonly SolidColorBrush
         Hit = Own(), OnHit = Own(), HitCurrent = Own(), HitCurrentLine = Own(), HitFlash = Own(), Band = Own(), OnBand = Own(), Rule = Own(),
-        RuleDot = Own(), Pointed = Own(), Selection = Own(), ScrollThumb = Own();
+        RuleDot = Own(), Pointed = Own(), Selection = Own(), ScrollThumb = Own(), ScrollThumbHover = Own();
 
     // ----- Switches, bars -----
 

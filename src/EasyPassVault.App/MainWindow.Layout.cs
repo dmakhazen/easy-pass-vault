@@ -105,7 +105,7 @@ public partial class MainWindow
         LockButton.Style = GeneratePasswordButton.Style = (Style)FindResource(compact ? "HeaderIcon" : "Header");
         HeaderBar.Padding = new Thickness(compact ? 12 : 16, 0, compact ? 12 : 16, 0);
         HeaderName.Margin = compact ? new Thickness(9, 0, 2, 0) : new Thickness(14, 0, 6, 0);
-        EditorFields.Margin = OldFields.Margin = compact ? new Thickness(16, 12, 16, 14) : new Thickness(26, 18, 24, 20);
+        EditorFields.Margin = OldFields.Margin = compact ? new Thickness(16, 12, 2, 14) : new Thickness(26, 18, 10, 20); // Beside them is the place of the scroll bar.
         TitleField.FontSize = OldTitle.FontSize = compact ? 19 : 22;
         RefreshHistory();
         ShowSaving(); // The window with the steps, if it is open, has another place in the other view.

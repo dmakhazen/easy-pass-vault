@@ -226,7 +226,7 @@ internal static class Program
                 ("formats", () => FormatTests.Run(window, view, Own("formats"), password)),
                 ("seams", () => LastSeamTests.Run(new Ui(window, view, Own("seams"), password, Capture))),
                 ("l10n", () => L10nTests.Run(window, view, Own("l10n"), password)),
-                ("popups", () => new PopupTests(window, view, Own("popups"), password).Run()),
+                ("popups", () => { new PopupTests(window, view, Own("popups"), password).Run(); new ScrollTests(window, view, Own("scroll"), password).Run(); }),
                 ("themes", () => new ThemeTests(window, view, Own("themes"), password).Run()),
                 ("fonts", () => new FontTests(window, view, Own("fonts"), password).Run()),
                 ("changes", ChangesPart), ("saving", SavingPart), ("past-files", () => { PastFilesPart(false); PastFilesPart(true); FirstNumberPart(); }), ("label", LabelPart),
@@ -354,7 +354,7 @@ internal static class Program
                 Set("session", reopened); Call("EnterWorkspace");
                 Assert(Control<ListBox>("ItemList").Items.Count == 2, "The reopened vault hid its text files");
                 var search = Control<TextBox>("Search");
-                var searchHint = Control<TextBlock>("SearchHint");
+                search.ApplyTemplate(); var searchHint = (FrameworkElement)search.Template.FindName("Empty", search);
                 Assert(searchHint.Visibility == Visibility.Visible, "Empty search is missing its hint");
                 search.Text = "not present";
                 Assert(searchHint.Visibility == Visibility.Collapsed, "The hint overlaps the search query");

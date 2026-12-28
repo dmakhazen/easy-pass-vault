@@ -136,7 +136,7 @@ public partial class MainWindow
         OtpTableHeader.Visibility = When(!compact && (any || OtpAdding));
         OtpEmpty.Visibility = When(!any && !OtpAdding);
         OtpNothingFound.Visibility = When(any && found.Count == 0);
-        OtpListArea.Margin = compact ? new Thickness(16, 4, 16, 90) : new Thickness(24, 0, 24, 24);
+        OtpListArea.Margin = compact ? new Thickness(16, 4, 2, 90) : new Thickness(24, 0, 10, 24); // Beside it is the place of the scroll bar.
 
         var deleted = pendingCodes.Values.Where(pending => pending.Code is null).Select(pending => pending.Original!.Title).ToArray();
         OtpDeletedStrip.Margin = compact ? new Thickness(16, 2, 16, 8) : new Thickness(24, 0, 24, 8);

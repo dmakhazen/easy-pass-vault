@@ -513,7 +513,9 @@ public partial class MainWindow
     {
         importLayer!.Children.Clear();
         importLayer.Children.Add(new Border { Background = ImportShade, CornerRadius = new CornerRadius(10) });
-        var box = new Border { Child = new ScrollViewer { Content = content, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Focusable = false, Padding = new Thickness(22, 14, 22, 14) }, MaxWidth = width, Background = Paint.Popup, CornerRadius = new CornerRadius(10),
+        var scroll = new ScrollViewer { Content = content, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Focusable = false, Padding = new Thickness(22, 14, 8, 14) };
+        ScrollRoom.SetIsKept(scroll, true);
+        var box = new Border { Child = scroll, MaxWidth = width, Background = Paint.Popup, CornerRadius = new CornerRadius(10),
             Margin = new Thickness(importNarrow ? 6 : 14, 4, importNarrow ? 6 : 14, 4), VerticalAlignment = VerticalAlignment.Center, Effect = new System.Windows.Media.Effects.DropShadowEffect { BlurRadius = 34, ShadowDepth = 12, Direction = 270, Opacity = 0.35, Color = Paint.ShadowSoft.Color } };
         AutomationProperties.SetName(box, name);
         importLayer.Children.Add(box);

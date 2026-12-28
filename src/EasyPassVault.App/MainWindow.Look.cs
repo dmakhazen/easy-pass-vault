@@ -41,6 +41,7 @@ public partial class MainWindow
         lookScroll = new ScrollViewer { Content = lookRows, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Focusable = false };
         var page = new DockPanel();
         page.Children.Add(top);
+        ScrollRoom.SetIsKept(lookScroll, true);
         page.Children.Add(lookScroll);
         lookBox = new Border { Child = page, Background = Paint.Surface, BorderBrush = Paint.PopupLine, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(10), Effect = Marks.Shadow(34, 10, 0.24) };
         lookOverlay = new Canvas { Visibility = Visibility.Collapsed, Background = System.Windows.Media.Brushes.Transparent };
@@ -125,7 +126,7 @@ public partial class MainWindow
         LookBlock(row, 8);
     }
 
-    private void LookBlock(UIElement block, double top = 10) => lookRows.Children.Add(new Border { Child = block, BorderBrush = Paint.LineSoft, BorderThickness = new Thickness(0, lookRows.Children.Count == 0 ? 0 : 1, 0, 0), Padding = new Thickness(compact ? 8 : 16, top, compact ? 8 : 16, 8) });
+    private void LookBlock(UIElement block, double top = 10) => lookRows.Children.Add(new Border { Child = block, BorderBrush = Paint.LineSoft, BorderThickness = new Thickness(0, lookRows.Children.Count == 0 ? 0 : 1, 0, 0), Padding = new Thickness(compact ? 8 : 16, top, compact ? 0 : 2, 8) }); // Beside them is the place of the scroll bar.
 
     private ComboBox LanguageBox()
     {

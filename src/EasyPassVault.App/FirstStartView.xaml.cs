@@ -143,6 +143,10 @@ public partial class FirstStartView : UserControl
 /// <summary>A scroll area that leaves the wheel to the one around it while it has nothing to scroll itself.</summary>
 public sealed class QuietScroll : ScrollViewer
 {
-    public QuietScroll() => (Focusable, VerticalScrollBarVisibility) = (false, ScrollBarVisibility.Auto);
+    public QuietScroll()
+    {
+        (Focusable, VerticalScrollBarVisibility) = (false, ScrollBarVisibility.Auto);
+        SetResourceReference(StyleProperty, typeof(ScrollViewer)); // The common look is only for the very type.
+    }
     protected override void OnMouseWheel(MouseWheelEventArgs e) { if (ComputedVerticalScrollBarVisibility == Visibility.Visible) base.OnMouseWheel(e); }
 }

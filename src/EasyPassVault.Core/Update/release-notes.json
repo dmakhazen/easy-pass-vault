@@ -1,5 +1,22 @@
 [
   {
+    "version": "1.63.0",
+    "changes": [
+      {
+        "ru": "Полоса прокрутки больше не закрывает числа и тексты: для неё есть своё место рядом со списком; в поле поиска видно сочетание клавиш Ctrl+F",
+        "en": "The scroll bar no longer covers numbers and texts: it has a place of its own beside the list; the search field shows its key, Ctrl+F",
+        "zh": "滚动条不再遮挡数字和文字：它在列表旁边有自己的位置；搜索框中会显示快捷键 Ctrl+F",
+        "hi": "स्क्रॉल पट्टी अब संख्याओं और टेक्स्ट को नहीं ढकती: सूची के बगल में उसकी अपनी जगह है; खोज फ़ील्ड में उसकी कुंजी Ctrl+F दिखती है",
+        "es": "La barra de desplazamiento ya no tapa los números ni los textos: tiene su propio lugar junto a la lista; el campo de búsqueda muestra su atajo, Ctrl+F",
+        "ar": "لم يعد شريط التمرير يغطي الأرقام والنصوص: له مكان خاص بجانب القائمة، ويظهر في حقل البحث اختصاره Ctrl+F",
+        "fr": "La barre de défilement ne cache plus les nombres ni les textes : elle a sa propre place à côté de la liste ; le champ de recherche affiche son raccourci, Ctrl+F",
+        "bn": "স্ক্রল বার আর সংখ্যা ও লেখা ঢেকে দেয় না: তালিকার পাশে এর নিজের জায়গা আছে; সার্চ ঘরে এর শর্টকাট Ctrl+F দেখা যায়",
+        "pt": "A barra de rolagem não cobre mais os números e os textos: ela tem um lugar próprio ao lado da lista; o campo de busca mostra seu atalho, Ctrl+F",
+        "id": "Bilah gulir tidak lagi menutupi angka dan teks: bilah ini punya tempat sendiri di samping daftar; kolom pencarian menampilkan tombol pintasnya, Ctrl+F"
+      }
+    ]
+  },
+  {
     "version": "1.62.0",
     "changes": [
       {

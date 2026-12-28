@@ -5,7 +5,7 @@ using System.Windows.Media;
 
 namespace EasyPassVault.App;
 
-// Menus, tooltips, lists, check boxes, sliders and scroll bars are drawn by WPF, which has names of its own for their colours. These
+// Menus, tooltips, lists, check boxes, and sliders are drawn by WPF, which has names of its own for their colours. These
 // names get our brushes. The names are those of PresentationFramework.Fluent.
 internal static partial class Themes
 {
@@ -16,7 +16,7 @@ internal static partial class Themes
             "ListBoxItemForeground", "TreeViewItemForeground", "TextControlForeground", "TextControlForegroundFocused", "TextControlForegroundPointerOver",
             "LabelForeground", "ExpanderHeaderForeground", "ToggleButtonForeground", "ListViewItemForeground", "ListBoxItemSelectedForegroundThemeBrush"]),
         (Paint.TextMuted, ["TextFillColorSecondaryBrush", "TextFillColorTertiaryBrush", "ComboBoxDropDownGlyphForeground", "ComboBoxDropDownGlyphForegroundFocused", "ComboBoxDropDownGlyphForegroundFocusedPressed",
-            "ComboBoxEditableDropDownGlyphForeground", "ScrollBarButtonArrowForeground", "ButtonForegroundPressed",
+            "ComboBoxEditableDropDownGlyphForeground", "ButtonForegroundPressed",
             "TextControlPlaceholderForeground", "TextControlButtonForeground", "TextControlButtonForegroundPointerOver", "TextControlButtonForegroundPressed"]),
         (Paint.DisabledInk, ["TextFillColorDisabledBrush", "ComboBoxForegroundDisabled", "ComboBoxDropDownGlyphForegroundDisabled", "CheckBoxForegroundUncheckedDisabled", "CheckBoxCheckGlyphForegroundDisabled",
             "RadioButtonForegroundDisabled", "ButtonForegroundDisabled", "AccentTextFillColorDisabledBrush", "ControlStrongStrokeColorDisabledBrush", "CheckBoxCheckBackgroundStrokeUncheckedDisabled"]),
@@ -24,7 +24,7 @@ internal static partial class Themes
         (Paint.PopupLine, ["ContextMenuBorderBrush", "FlyoutBorderBrush", "ToolTipBorderBrush", "ComboBoxDropDownBorderBrush", "SurfaceStrokeColorFlyoutBrush", "SurfaceStrokeColorDefaultBrush", "MenuPopupBrush"]),
         (Paint.Line, ["SeparatorBorderBrush", "DividerStrokeColorDefaultBrush", "ComboBoxBorderBrushDisabled", "ButtonBorderBrushDisabled"]),
         (Paint.MenuHover, ["SubtleFillColorSecondaryBrush", "FrameMenuItemBackgroundSelected", "SubtleFillColorTertiaryBrush", "MenuBarItemBackgroundPointerOver", "MenuBarItemBackgroundMousePointer", "MenuBarItemBackgroundSelected", "ComboBoxDropDownBackgroundPointerOver", "ComboBoxDropDownBackgroundPointerPressed",
-            "ComboBoxFocusedDropDownBackgroundPointerPressed", "ComboBoxItemBackgroundSelected", "ListBoxItemUnselectedBackgroundPointerOverThemeBrush", "TextControlButtonBackgroundPointerOver", "TextControlButtonBackgroundPressed", "ScrollBarTrackFillPointerOver"]),
+            "ComboBoxFocusedDropDownBackgroundPointerPressed", "ComboBoxItemBackgroundSelected", "ListBoxItemUnselectedBackgroundPointerOverThemeBrush", "TextControlButtonBackgroundPointerOver", "TextControlButtonBackgroundPressed"]),
         (Paint.ControlPlain, ["ComboBoxBackground", "ComboBoxBackgroundPointerOver", "ComboBoxBackgroundPressed", "ControlFillColorDefaultBrush", "ControlFillColorSecondaryBrush", "ControlFillColorTertiaryBrush", "ControlFillColorInputActiveBrush"]),
         (Paint.Field, ["CheckBoxCheckBackgroundFillUnchecked", "CheckBoxCheckBackgroundFillUncheckedPointerOver", "CheckBoxCheckBackgroundFillUncheckedPressed", "RadioButtonOuterEllipseFill", "RadioButtonOuterEllipseFillPointerOver", "RadioButtonOuterEllipseFillPressed",
             "TextControlBackground", "TextControlBackgroundPointerOver", "TextControlBackgroundFocused"]),
@@ -32,7 +32,7 @@ internal static partial class Themes
         (Paint.FieldLine, ["ComboBoxBorderBrush", "ComboBoxBorderBrushPointerOver", "ComboBoxBorderBrushPressed", "ControlStrongStrokeColorDefaultBrush", "CheckBoxCheckBackgroundStrokeUnchecked", "CheckBoxCheckBackgroundStrokeUncheckedPointerOver",
             "CheckBoxCheckBackgroundStrokeUncheckedPressed", "SliderTrackFill", "SliderTrackFillPointerOver", "SliderTickBarFill", "RadioButtonOuterEllipseStroke", "ControlStrongFillColorDefaultBrush",
             "RadioButtonOuterEllipseStrokePointerOver", "TextControlBorderBrush", "TextControlBorderBrushPointerOver"]),
-        (Paint.ScrollThumb, ["ScrollBarThumbFill", "ThumbBackground"]),
+        (Paint.ScrollThumb, ["ThumbBackground"]),
         (Paint.Accent, ["AccentFillColorDefaultBrush", "AccentFillColorSecondaryBrush", "AccentFillColorTertiaryBrush", "AccentFillColorSelectedTextBackgroundBrush", "ComboBoxItemPillFillBrush", "ComboBoxBorderBrushFocused",
             "CheckBoxCheckBackgroundFillChecked", "CheckBoxCheckBackgroundFillCheckedPointerOver", "CheckBoxCheckBackgroundFillCheckedPressed", "CheckBoxCheckBackgroundStrokeChecked", "CheckBoxCheckBackgroundStrokeCheckedPointerOver", "CheckBoxCheckBackgroundStrokeCheckedPressed",
             "SliderThumbBackground", "SliderThumbBackgroundPointerOver", "TextControlBorderBrushFocused",

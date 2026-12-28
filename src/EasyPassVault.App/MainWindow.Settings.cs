@@ -233,7 +233,7 @@ public partial class MainWindow
         else { grid.ColumnDefinitions.Add(new() { Width = new GridLength(108) }); grid.ColumnDefinitions.Add(new()); Grid.SetColumn(rows, 1); }
         grid.Children.Add(title);
         grid.Children.Add(rows);
-        SettingsRows.Children.Add(new Border { Child = grid, BorderBrush = LineBrush, BorderThickness = new Thickness(0, SettingsRows.Children.Count == 0 ? 0 : 1, 0, 0), Padding = settingsNarrow ? new Thickness(8, 3, 10, 5) : new Thickness(16, 3, 16, 3) });
+        SettingsRows.Children.Add(new Border { Child = grid, BorderBrush = LineBrush, BorderThickness = new Thickness(0, SettingsRows.Children.Count == 0 ? 0 : 1, 0, 0), Padding = settingsNarrow ? new Thickness(8, 3, 0, 5) : new Thickness(16, 3, 2, 3) }); // Beside them is the place of the scroll bar.
         return rows;
     }
 

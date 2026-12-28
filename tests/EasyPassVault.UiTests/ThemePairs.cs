@@ -227,6 +227,28 @@ internal static class ThemePairs
         OnWarnMark | WarnMark | 4.5
         PhoneInk | PhoneRow | 4.5
         PhoneInk | PhoneScreen | 4.5
+        ScrollThumb | CardGood | 3
+        ScrollThumb | Field | 3
+        ScrollThumb | GoodBack | 3
+        ScrollThumb | ListBack | 3
+        ScrollThumb | Panel | 3
+        ScrollThumb | PanelHead | 3
+        ScrollThumb | PanelLow | 3
+        ScrollThumb | Popup | 3
+        ScrollThumb | Surface | 3
+        ScrollThumb | WarnBack | 3
+        ScrollThumb | WindowBack | 3
+        ScrollThumbHover | CardGood | 4
+        ScrollThumbHover | Field | 4
+        ScrollThumbHover | GoodBack | 4
+        ScrollThumbHover | ListBack | 4
+        ScrollThumbHover | Panel | 4
+        ScrollThumbHover | PanelHead | 4
+        ScrollThumbHover | PanelLow | 4
+        ScrollThumbHover | Popup | 4
+        ScrollThumbHover | Surface | 4
+        ScrollThumbHover | WarnBack | 4
+        ScrollThumbHover | WindowBack | 4
         StartTitle | GoodBack | 3
         Text | BadBack | 4.5
         Text | CardHover | 4.5

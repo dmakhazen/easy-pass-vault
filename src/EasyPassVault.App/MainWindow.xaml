@@ -29,6 +29,28 @@
     </Setter.Value>
    </Setter>
   </Style>
+  <!-- A search field: beside the hint is its key, drawn as on "Save", until the field gets the caret or a text. Tag: the hint. -->
+  <Style x:Key="SearchBox" TargetType="TextBox" BasedOn="{StaticResource HintBox}">
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="TextBox">
+      <Border x:Name="Surface" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="6">
+       <Grid>
+        <local:HintLine x:Name="Empty" Margin="10,0,8,0" VerticalAlignment="Center" IsHitTestVisible="False" Visibility="Collapsed">
+         <local:FitText><TextBlock x:Name="Hint" Text="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" Foreground="{StaticResource Secondary}" TextTrimming="CharacterEllipsis"/></local:FitText>
+         <Border x:Name="Key" Background="{x:Static local:Paint.Track}" CornerRadius="4" Padding="5,1"><TextBlock Text="Ctrl+F" FontSize="11" Foreground="{x:Static local:Paint.TextMuted}"/></Border>
+        </local:HintLine>
+        <ScrollViewer x:Name="PART_ContentHost" Focusable="False" Padding="{TemplateBinding Padding}"/>
+       </Grid>
+      </Border>
+      <ControlTemplate.Triggers>
+       <Trigger Property="Text" Value=""><Setter TargetName="Empty" Property="Visibility" Value="Visible"/></Trigger>
+       <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Surface" Property="BorderBrush" Value="{StaticResource Green}"/><Setter TargetName="Key" Property="Visibility" Value="Hidden"/></Trigger>
+      </ControlTemplate.Triggers>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
   <!-- The title of the open item: large text that turns into an input field under the mouse and while it is edited.
        A text box cannot shorten a long text with "…", so a text block does it while the field is not in use. Tag: the hint. -->
   <Style x:Key="TitleBox" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
@@ -287,7 +309,7 @@
     <Border DockPanel.Dock="Top" Background="{x:Static local:Paint.Panel}" BorderBrush="{x:Static local:Paint.LineBar}" BorderThickness="0,0,0,1" Padding="14,7">
      <DockPanel>
       <Button x:Name="HistoryBack" DockPanel.Dock="Left" Content="←" FontSize="16" Width="34" Height="30" Padding="0" Click="HistoryBackClick" ToolTip="{DynamicResource Ui.480}" AutomationProperties.Name="{DynamicResource Ui.480}"/>
-      <TextBox x:Name="HistorySearch" DockPanel.Dock="Right" Style="{StaticResource HintBox}" Padding="8,4" VerticalAlignment="Center" Tag="{DynamicResource Ui.410}" AutomationProperties.Name="{DynamicResource Ui.410}" TextChanged="HistorySearchChanged"/>
+      <TextBox x:Name="HistorySearch" DockPanel.Dock="Right" Style="{StaticResource SearchBox}" AutomationProperties.AcceleratorKey="Ctrl+F" Padding="8,4" VerticalAlignment="Center" Tag="{DynamicResource Ui.410}" AutomationProperties.Name="{DynamicResource Ui.410}" TextChanged="HistorySearchChanged"/>
       <TextBlock x:Name="HistoryCount" DockPanel.Dock="Right" FontSize="13" Foreground="{StaticResource Secondary}" VerticalAlignment="Center" Margin="10,0"/>
       <local:FitText VerticalAlignment="Center" Margin="12,0,0,0"><TextBlock x:Name="HistoryTitle" FontWeight="SemiBold" FontSize="15" TextTrimming="CharacterEllipsis"/></local:FitText>
      </DockPanel>
@@ -298,7 +320,7 @@
      <Border x:Name="HistoryLeft" BorderBrush="{x:Static local:Paint.LineBar}">
       <DockPanel>
        <TextBlock x:Name="HistoryNotice" DockPanel.Dock="Top" Foreground="{StaticResource PendingSaveForeground}" FontSize="13" TextWrapping="Wrap" Margin="14,8,10,2" Visibility="Collapsed"/>
-       <ListBox x:Name="HistoryList" PreviewKeyDown="HistoryListKeyDown" BorderThickness="0" Background="Transparent" Padding="4" SelectionChanged="HistoryPicked" ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.ScrollUnit="Pixel">
+       <ListBox x:Name="HistoryList" local:ScrollRoom.IsKept="True" PreviewKeyDown="HistoryListKeyDown" BorderThickness="0" Background="Transparent" Padding="4,4,0,4" SelectionChanged="HistoryPicked" ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.ScrollUnit="Pixel">
         <ListBox.ItemContainerStyle>
          <Style TargetType="ListBoxItem">
           <Setter Property="Foreground" Value="{x:Static local:Paint.TextRow}"/>
@@ -318,7 +340,7 @@
        </ListBox>
       </DockPanel>
      </Border>
-     <ScrollViewer x:Name="HistoryRight" VerticalScrollBarVisibility="Auto" Focusable="False"><StackPanel x:Name="HistoryDetail" Margin="16,12,18,16"/></ScrollViewer>
+     <ScrollViewer x:Name="HistoryRight" local:ScrollRoom.IsKept="True" VerticalScrollBarVisibility="Auto" Focusable="False"><StackPanel x:Name="HistoryDetail" Margin="16,12,4,16"/></ScrollViewer>
     </Grid>
    </DockPanel>
    <Grid x:Name="Workspace" Visibility="Collapsed" SizeChanged="WorkspaceSizeChanged">
@@ -327,7 +349,7 @@
      <ColumnDefinition Width="Auto"/>
      <ColumnDefinition x:Name="RestColumn" Width="*" MinWidth="690"/>
     </Grid.ColumnDefinitions>
-    <Border x:Name="FoldersPane" Background="{x:Static local:Paint.Panel}" BorderBrush="{x:Static local:Paint.Line}" BorderThickness="0,0,1,0" Padding="10,16,10,10">
+    <Border x:Name="FoldersPane" Background="{x:Static local:Paint.Panel}" BorderBrush="{x:Static local:Paint.Line}" BorderThickness="0,0,1,0" Padding="10,16,14,10">
      <DockPanel>
       <!-- One-time codes: above the folders, because they lie outside of all of them. -->
       <Button x:Name="OtpSectionButton" DockPanel.Dock="Top" Style="{StaticResource FolderRow}" Click="OtpSectionClick" Margin="0,-3,0,0" ToolTip="Authenticator (OTP)">
@@ -356,12 +378,13 @@
         <TextBlock x:Name="AllFoldersCount" Grid.Column="3" FontSize="12" Foreground="{x:Static local:Paint.TextSegment}" Margin="8,0,0,0" VerticalAlignment="Center"/>
        </Grid>
       </Button>
-      <Grid x:Name="FolderArea" SizeChanged="FolderAreaSizeChanged">
+      <!-- The scroll bar of the folders stands in the right border of the panel. -->
+      <Grid x:Name="FolderArea" SizeChanged="FolderAreaSizeChanged" Margin="0,0,-14,0">
        <StackPanel>
       <TreeView x:Name="FolderList" SelectedItemChanged="FolderChanged" PreviewMouseMove="DragSourceMouseMove"
                 PreviewMouseLeftButtonUp="DragSourceMouseUp" Padding="0" KeyDown="FolderTreeKeyDown"
                 ContextMenuOpening="FolderMenuOpening"
-                Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" local:ScrollRoom.IsKept="True">
        <!-- Opened from code only (FolderMenuOpening, FolderMoreClick), so it always belongs to the selected folder. -->
        <TreeView.ContextMenu>
         <ContextMenu x:Name="FolderMenu">
@@ -481,7 +504,7 @@
        </TreeView.Resources>
       </TreeView>
        <!-- Deleted entries and files: under the folders, because they lie outside of all of them. -->
-       <StackPanel x:Name="BasketArea" SizeChanged="FolderAreaSizeChanged">
+       <StackPanel x:Name="BasketArea" SizeChanged="FolderAreaSizeChanged" Margin="0,0,14,0">
         <Border Height="1" Background="{x:Static local:Paint.Line}" Margin="4,9"/>
         <Button x:Name="BasketButton" Style="{StaticResource FolderRow}" Click="BasketClick">
          <Grid>
@@ -512,20 +535,7 @@
       <StackPanel x:Name="ListTop" DockPanel.Dock="Top" Margin="14,14,14,6">
        <Grid x:Name="SearchLine">
         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-        <TextBox x:Name="Search" TextChanged="SearchChanged" PreviewKeyDown="SearchKeyDown" LostKeyboardFocus="SearchLostFocus" Background="{x:Static local:Paint.Surface}" AutomationProperties.Name="{DynamicResource Ui.16}"/>
-        <TextBlock x:Name="SearchHint" Text="{DynamicResource Ui.16}" Foreground="{StaticResource Secondary}" Margin="11,0"
-                   VerticalAlignment="Center" IsHitTestVisible="False">
-         <TextBlock.Style>
-          <Style TargetType="TextBlock">
-           <Setter Property="Visibility" Value="Collapsed"/>
-           <Style.Triggers>
-            <DataTrigger Binding="{Binding Text, ElementName=Search}" Value="">
-             <Setter Property="Visibility" Value="Visible"/>
-            </DataTrigger>
-           </Style.Triggers>
-          </Style>
-         </TextBlock.Style>
-        </TextBlock>
+        <TextBox x:Name="Search" Style="{StaticResource SearchBox}" AutomationProperties.AcceleratorKey="Ctrl+F" Padding="8,8" Tag="{DynamicResource Ui.16}" TextChanged="SearchChanged" PreviewKeyDown="SearchKeyDown" LostKeyboardFocus="SearchLostFocus" Background="{x:Static local:Paint.Surface}" AutomationProperties.Name="{DynamicResource Ui.16}"/>
         <!-- Matches in the text of the open item: "2 / 5". Enter and the arrow button go to the next one. -->
         <Border x:Name="SearchCountBox" Background="{StaticResource ActiveSearchBackground}" CornerRadius="4" Padding="5,1" Margin="0,0,6,0"
                 HorizontalAlignment="Right" VerticalAlignment="Center" IsHitTestVisible="False" Visibility="Collapsed">
@@ -587,13 +597,13 @@
       </Border>
       <!-- What was deleted since the last save: one click brings it back. -->
       <Border x:Name="FreshDeleted" DockPanel.Dock="Bottom" Background="{StaticResource PendingSaveBackground}" BorderBrush="{StaticResource PendingSaveBorder}" BorderThickness="0,1,0,0" Padding="14,8,10,8" Visibility="Collapsed">
-       <ScrollViewer MaxHeight="102" VerticalScrollBarVisibility="Auto" Focusable="False"><StackPanel x:Name="FreshRows"/></ScrollViewer>
+       <ScrollViewer MaxHeight="102" local:ScrollRoom.IsKept="True" Margin="0,0,-10,0" VerticalScrollBarVisibility="Auto" Focusable="False"><StackPanel x:Name="FreshRows"/></ScrollViewer>
       </Border>
       <!-- "In former versions · 3" while its place in the list is below what is seen. -->
       <Border x:Name="OldPinned" DockPanel.Dock="Bottom" BorderBrush="{x:Static local:Paint.Line}" BorderThickness="0,1,0,0" Padding="14,7,14,6" Visibility="Collapsed">
        <TextBlock x:Name="OldPinnedText" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource PendingSaveForeground}" TextTrimming="CharacterEllipsis"/>
       </Border>
-      <ListBox x:Name="ItemList" SelectionChanged="ItemChanged" PreviewMouseLeftButtonDown="ItemListPressed"
+      <ListBox x:Name="ItemList" local:ScrollRoom.IsKept="True" SelectionChanged="ItemChanged" PreviewMouseLeftButtonDown="ItemListPressed"
                PreviewMouseMove="DragSourceMouseMove" PreviewMouseLeftButtonUp="DragSourceMouseUp" AlternationCount="3">
        <ListBox.ItemContainerStyle>
         <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
@@ -668,8 +678,8 @@
     <Grid x:Name="EditorPane" Grid.RowSpan="2" Grid.Column="2" Background="{x:Static local:Paint.Surface}">
      <TextBlock x:Name="EmptyEditor" Text="{DynamicResource Ui.19}" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{StaticResource Secondary}" TextAlignment="Center"/>
      <!-- A former version found by the search, only to look at. The editor with the present item is behind it, collapsed. -->
-     <ScrollViewer x:Name="OldScroll" VerticalScrollBarVisibility="Auto" Focusable="False" Visibility="Collapsed">
-      <StackPanel x:Name="OldFields" Margin="26,18,24,20" SizeChanged="OldFieldsSizeChanged">
+     <ScrollViewer x:Name="OldScroll" local:ScrollRoom.IsKept="True" VerticalScrollBarVisibility="Auto" Focusable="False" Visibility="Collapsed">
+      <StackPanel x:Name="OldFields" Margin="26,18,10,20" SizeChanged="OldFieldsSizeChanged">
        <DockPanel MinHeight="36">
         <Button x:Name="OldBack" DockPanel.Dock="Left" Click="BackToListClick" Content="←" FontSize="16" Width="34" Height="34" Padding="0" Margin="0,0,8,0" Visibility="Collapsed"
                 ToolTip="{DynamicResource Ui.97}" AutomationProperties.Name="{DynamicResource Ui.97}"/>
@@ -711,7 +721,7 @@
      </ScrollViewer>
      <DockPanel x:Name="Editor" Visibility="Collapsed" AllowDrop="True" PreviewDragOver="AttachmentDragOver" PreviewDragEnter="AttachmentDragOver"
                 DragLeave="AttachmentDragLeave" PreviewDrop="AttachmentDrop">
-      <ScrollViewer x:Name="EditorScroll" VerticalScrollBarVisibility="Auto" SizeChanged="EditorHeaderSizeChanged"><StackPanel x:Name="EditorFields" Margin="26,18,24,20">
+      <ScrollViewer x:Name="EditorScroll" local:ScrollRoom.IsKept="True" VerticalScrollBarVisibility="Auto" SizeChanged="EditorHeaderSizeChanged"><StackPanel x:Name="EditorFields" Margin="26,18,10,20">
        <!-- Two lines (header-mockup.html, variant 1): the title, which is its own input field, and under it the folder. -->
        <StackPanel x:Name="EditorHeader" SizeChanged="EditorHeaderSizeChanged">
         <DockPanel MinHeight="36">
@@ -1101,7 +1111,7 @@
        <TextBlock Grid.Column="1" Text="Authenticator (OTP)" FontSize="24" FontWeight="SemiBold" Margin="12,0,0,0" VerticalAlignment="Center"/>
        <!-- Moved into OtpCompactTop in the compact window. -->
        <Grid x:Name="OtpSearchBox" Grid.Column="3">
-        <TextBox x:Name="OtpSearch" Style="{StaticResource HintBox}" Padding="8" Tag="{DynamicResource Ui.230}" AutomationProperties.Name="{DynamicResource Ui.230}"
+        <TextBox x:Name="OtpSearch" Style="{StaticResource SearchBox}" AutomationProperties.AcceleratorKey="Ctrl+F" Padding="8" Tag="{DynamicResource Ui.230}" AutomationProperties.Name="{DynamicResource Ui.230}"
                  TextChanged="OtpSearchChanged" PreviewKeyDown="OtpSearchKeyDown"/>
        </Grid>
        <Button x:Name="OtpImportButton" Grid.Column="4" Margin="0,0,8,0" Padding="13,8" Click="OtpImportClick"/>
@@ -1127,7 +1137,7 @@
       <!-- After an import: the file or the clipboard with the keys is still there. Built by MainWindow.OtpImportView.cs. -->
       <StackPanel x:Name="OtpImportNotes" DockPanel.Dock="Top"/>
       <Grid x:Name="OtpTableHeader" DockPanel.Dock="Top" HorizontalAlignment="Left">
-       <Border Margin="24,0" BorderBrush="{x:Static local:Paint.Line}" BorderThickness="0,0,0,1">
+       <Border Margin="24,0,10,0" BorderBrush="{x:Static local:Paint.Line}" BorderThickness="0,0,0,1">
         <Grid Height="31">
          <Grid.Resources><Style TargetType="TextBlock"><Setter Property="FontSize" Value="12"/><Setter Property="Foreground" Value="{StaticResource Secondary}"/><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="TextTrimming" Value="CharacterEllipsis"/></Style></Grid.Resources>
          <Grid.ColumnDefinitions><ColumnDefinition Width="45*"/><ColumnDefinition Width="55*"/><ColumnDefinition Width="172"/><ColumnDefinition Width="146"/><ColumnDefinition Width="48"/></Grid.ColumnDefinitions>
@@ -1143,7 +1153,7 @@
        </Border>
       </Grid>
       <Grid>
-       <ScrollViewer x:Name="OtpScroll" ScrollChanged="OtpScrollChanged" VerticalScrollBarVisibility="Auto" Focusable="False">
+       <ScrollViewer x:Name="OtpScroll" local:ScrollRoom.IsKept="True" ScrollChanged="OtpScrollChanged" VerticalScrollBarVisibility="Auto" Focusable="False">
         <StackPanel x:Name="OtpListArea">
          <Border x:Name="OtpAddRow" Background="{x:Static local:Paint.GoodBack}" BorderBrush="{x:Static local:Paint.LineRow}" BorderThickness="0,0,0,1" Padding="0,7" Visibility="Collapsed" PreviewKeyDown="OtpAddKeyDown">
           <StackPanel>
@@ -1215,7 +1225,7 @@
         AllowDrop="True" PreviewDragEnter="OtpDragOver" PreviewDragOver="OtpDragOver" PreviewDrop="OtpDrop">
    <Border MaxWidth="480" Margin="16" VerticalAlignment="Center" Background="{x:Static local:Paint.Popup}" CornerRadius="11" Padding="26,22">
     <Border.Effect><DropShadowEffect BlurRadius="40" ShadowDepth="16" Direction="270" Opacity="0.35" Color="{Binding Color, Source={x:Static local:Paint.Shadow}}"/></Border.Effect>
-    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+    <ScrollViewer local:ScrollRoom.IsKept="True" Margin="0,0,-14,0" VerticalScrollBarVisibility="Auto" Focusable="False">
     <StackPanel>
      <TextBlock x:Name="OtpDialogCaption" FontSize="19" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,6"/>
      <TextBlock x:Name="OtpDialogText" TextWrapping="Wrap"/>
@@ -1300,7 +1310,7 @@
      <ItemsControl x:Name="ChangesList" Focusable="False" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.ScrollUnit="Pixel">
       <ItemsControl.ItemsPanel><ItemsPanelTemplate><VirtualizingStackPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
       <ItemsControl.Template>
-       <ControlTemplate TargetType="ItemsControl"><ScrollViewer VerticalScrollBarVisibility="Auto" CanContentScroll="True" Focusable="False" Padding="16,0"><ItemsPresenter/></ScrollViewer></ControlTemplate>
+       <ControlTemplate TargetType="ItemsControl"><ScrollViewer local:ScrollRoom.IsKept="True" VerticalScrollBarVisibility="Auto" CanContentScroll="True" Focusable="False" Padding="16,0,2,0"><ItemsPresenter/></ScrollViewer></ControlTemplate>
       </ItemsControl.Template>
      </ItemsControl>
     </DockPanel>
@@ -1361,7 +1371,7 @@
   <Grid x:Name="SaveFailureOverlay" Visibility="Collapsed" Background="{x:Static local:Paint.Shade}" KeyboardNavigation.TabNavigation="Cycle" KeyboardNavigation.ControlTabNavigation="Cycle" PreviewKeyDown="SaveFailureKeyDown">
    <Border MaxWidth="560" Margin="16" VerticalAlignment="Center" Background="{x:Static local:Paint.Popup}" CornerRadius="11" Padding="26,22" AutomationProperties.Name="{DynamicResource Ui.374}">
     <Border.Effect><DropShadowEffect BlurRadius="40" ShadowDepth="16" Direction="270" Opacity="0.35" Color="{Binding Color, Source={x:Static local:Paint.Shadow}}"/></Border.Effect>
-    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+    <ScrollViewer local:ScrollRoom.IsKept="True" Margin="0,0,-14,0" VerticalScrollBarVisibility="Auto" Focusable="False">
      <StackPanel>
       <TextBlock Text="{DynamicResource Ui.374}" FontSize="19" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,8"/>
       <TextBlock x:Name="FailureReason" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive"/>
@@ -1383,7 +1393,7 @@
   <!-- The copy on another disk: what became of it. Under the line "Saved…", it does not hold the window. -->
   <Border x:Name="CopyBox" Visibility="Collapsed" VerticalAlignment="Top" HorizontalAlignment="Left" Background="{x:Static local:Paint.Popup}" BorderBrush="{x:Static local:Paint.PopupLine}" BorderThickness="1" CornerRadius="9" Padding="14,10,14,12" PreviewKeyDown="CopyBoxKeyDown" AutomationProperties.LiveSetting="Polite">
    <Border.Effect><DropShadowEffect BlurRadius="30" ShadowDepth="9" Direction="270" Opacity="0.26" Color="{Binding Color, Source={x:Static local:Paint.Shadow}}"/></Border.Effect>
-   <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+   <ScrollViewer local:ScrollRoom.IsKept="True" Margin="0,0,-14,0" VerticalScrollBarVisibility="Auto" Focusable="False">
     <StackPanel>
      <DockPanel Margin="0,0,0,4">
       <Button x:Name="CopyClose" DockPanel.Dock="Right" Content="×" Style="{StaticResource Mini}" Width="28" Height="28" Padding="0" FontSize="15" VerticalAlignment="Top" Click="CopyCloseClick"
@@ -1425,7 +1435,7 @@
        <Button x:Name="SettingsApply" Content="{DynamicResource Ui.484}" Style="{StaticResource ApplyYellow}" FontWeight="SemiBold" MinWidth="98" Margin="8,0,0,0" Click="SettingsApplyClick"/>
       </StackPanel>
      </Border>
-     <ScrollViewer x:Name="SettingsScroll" VerticalScrollBarVisibility="Auto" Focusable="False"><StackPanel x:Name="SettingsRows"/></ScrollViewer>
+     <ScrollViewer x:Name="SettingsScroll" local:ScrollRoom.IsKept="True" VerticalScrollBarVisibility="Auto" Focusable="False"><StackPanel x:Name="SettingsRows"/></ScrollViewer>
     </DockPanel>
    </Border>
    <Grid x:Name="SettingsDialogLayer" Visibility="Collapsed" Background="{x:Static local:Paint.ShadeInner}" KeyboardNavigation.TabNavigation="Cycle" KeyboardNavigation.ControlTabNavigation="Cycle">
@@ -1433,7 +1443,7 @@
      <Border.Effect><DropShadowEffect BlurRadius="40" ShadowDepth="16" Direction="270" Opacity="0.35" Color="{Binding Color, Source={x:Static local:Paint.Shadow}}"/></Border.Effect>
      <DockPanel>
       <WrapPanel x:Name="SettingsDialogButtons" DockPanel.Dock="Bottom" FlowDirection="RightToLeft" Margin="-4,10,-4,0"/>
-      <ScrollViewer x:Name="SettingsDialogScroll" Margin="0,0,-14,0" VerticalScrollBarVisibility="Auto" Focusable="False"><StackPanel x:Name="SettingsDialogBody" Margin="0,0,14,0"/></ScrollViewer>
+      <ScrollViewer x:Name="SettingsDialogScroll" local:ScrollRoom.IsKept="True" Margin="0,0,-14,0" VerticalScrollBarVisibility="Auto" Focusable="False"><StackPanel x:Name="SettingsDialogBody"/></ScrollViewer>
      </DockPanel>
     </Border>
    </Grid>
